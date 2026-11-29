@@ -202,6 +202,7 @@ html.bk body>#hbk #hbkb{display:flex;align-items:center;justify-content:center;b
 .skt{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.skt th{color:#f5c542;font-weight:600;font-size:11px;text-align:right;border-bottom:1px solid rgba(245,197,66,.35);padding:3px 2px}.skt th:first-child,.skt td.lb{text-align:left}.skt td{text-align:right;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.08)}.skt td small{display:block;font-size:10px;color:#9db0d8}.skt tr.cur td{background:rgba(108,200,255,.14)}.skt td.wh{color:#fff;font-weight:700}
 #pudet summary{font-weight:700;font-size:14px;padding:8px 2px;cursor:pointer;color:#FFE27A;list-style:none}#pudet summary::-webkit-details-marker{display:none}#pudet[open] summary{margin-bottom:4px}
 #phbox .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}#phbox .two .btn2{margin:0}#phq .kv{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:4px 0;border-top:1px solid rgba(255,255,255,.18)}#phq .kv span{min-width:0;overflow-wrap:anywhere}#phchk .note{font-size:12.5px}
+#iv .hint{font-size:12px;line-height:1.4;margin:0 0 4px;color:#cfe0ff}#iv #savebar{font-size:12.5px;font-weight:700;line-height:1.4;margin:0 0 6px;padding:4px 12px;border-width:1.5px;border-radius:14px}
 </style></head><body>
 <div id="hbk"><a id="hbkb" href="#" role="button" aria-label="戻る">← 戻る</a><span id="hbke"></span><span id="hbkt"></span></div>
 <iframe id="hf" sandbox="allow-same-origin allow-scripts" title="戦略分析官" hidden></iframe><div id="sp"></div>
@@ -391,13 +392,13 @@ function render() {
 function bkCount() { var k = S.events.length - parseInt(lsGet('kbt_bk_n') || '0', 10); return k > 0 ? k : 0; }
 function saveLevel() {
   /* 状態：保存できない／プライベート・他アプリ内ブラウザ（消える）／Safariのタブ（ホーム画面のアプリとは別の保存場所）／ホーム画面のアプリ（記録が残ることを確認済み・未確認） */
-  var bk = bkCount() ? '／バックアップ後に増えた入力 ' + bkCount() + '件（画面下の「バックアップを書き出す」で保存してください）' : '';
+  var bk = bkCount() ? '／バックアップ後に増えた入力 ' + bkCount() + '件（設定の「管理」で、バックアップを書き出してください）' : '';
   if (!storageOk) return { cls: 'bad', text: '✗ 保存できません。入力しても、残りません（登録は、できなくしています）。ホーム画面に追加した「営業入力」から開いてください' };
   if (CTX.priv) return { cls: 'bad', text: '⚠ プライベートブラウズの可能性があります。この画面の記録は、閉じると、消えます。通常のSafariで開き、ホーム画面に追加して、アイコンから使ってください' + bk };
   if (CTX.inApp) return { cls: 'bad', text: '⚠ 他のアプリの中のブラウザです。記録が残らないことがあります。Safariで開いて、ホーム画面に追加してください' + bk };
   if (!CTX.standalone) return { cls: 'warn', text: '⚠ Safariのタブで開いています。ここの記録は、ホーム画面の「営業入力」アプリには、引き継がれません（保存場所が別です）。ホーム画面のアイコンから、使ってください' + (S.events.length ? '（記録 ' + S.events.length + '件）' : '') + bk };
-  if (CTX.proven) return { cls: bk ? 'warn' : '', text: '✓ 保存を確認済み（前回までの記録が残っています）。記録 ' + S.events.length + '件' + (lastSave ? '・最終 ' + lastSave : '') + bk };
-  return { cls: 'warn', text: (S.events.length ? '保存しました（記録 ' + S.events.length + '件）。' : '') + '再起動後も残るかは、まだ確認できていません。一度、アプリを閉じて、開き直して、記録が残っているか確認してください' + bk };
+  if (CTX.proven) return { cls: bk ? 'warn' : '', text: '✓ 保存確認済み・記録 ' + S.events.length + '件' + (lastSave ? '・最終 ' + lastSave : '') + bk };
+  return { cls: 'warn', text: (S.events.length ? '保存しました（記録 ' + S.events.length + '件）。' : '') + '再起動後も残るかは、未確認です。一度アプリを開き直して、記録が残るか確認してください' + bk };
 }
 function msg(t, bad) { $('msg').className = bad ? 'err' : 'ok'; $('msg').textContent = t; }
 function saveEdit(e) {
@@ -419,7 +420,7 @@ function register() {
   if (man) { var t0 = hmToDt(man, nowS); if (t0) { pu = t0; pusrc = 'manual'; } } else if (PU) { var a0 = dtParse(PU), n0 = dtParse(nowS); if (a0 && n0 - a0 >= -5 * 60000 && n0 - a0 <= 6 * 3600000) { pu = PU; pusrc = 'tap'; } }
   var ev = append('add', { kind: kind, fare: fare, pu: pu, pusrc: pusrc });
   if (!commit(ev)) { lockUntil = 0; msg('保存できませんでした。入力は、そのまま残しています', 1); render(); return; }
-  $('fare').value = ''; $('fare').focus();                                      /* 即座に空欄 */
+  $('fare').value = ''; try { $('fare').blur(); } catch (e) {}                    /* 即座に空欄にして、数字キーボードを閉じる（次の入力は、料金欄をタップ） */
   PU = ''; lsSet('kbt_pu', ''); $('pumanual').value = ''; puShow(); locUpdate();
   msg(KJ[kind] + ' ' + yen(fare) + '円 を登録しました' + (CTX.priv || CTX.inApp || !CTX.standalone ? '（⚠ 一時的な保存の可能性があります。上の表示を確認してください）' : (CTX.proven ? '（この端末に保存）' : '（保存しました。再起動後の保持は、未確認です）')), CTX.priv || CTX.inApp || !CTX.standalone ? 1 : 0); render();
 }
@@ -806,7 +807,7 @@ function renderNearby0() {
   try { var Rq = paceCurrent(); if (Rq) H += '<div class="sub">戦況：' + esc(Rq.verdict.text) + '</div>'; } catch (e) {}
   if (G3 && G3.final.diff < 0) H += '<div class="sub">最終目標まで あと' + yen(-G3.final.diff) + '円' + '</div>';
   if (moving) { box.innerHTML = H + '<div class="drv">走行中です。<br>停車してから見てください</div>'; return; }
-  if (R.note === 'nopack') H += '<div class="sub">分析パックを取り込むと、近くの実績を表示できます（下の「分析パック」）</div>';
+  if (R.note === 'nopack') H += '<div class="sub">分析パックを取り込むと、近くの実績を表示できます（設定の「管理」の「分析パック」）</div>';
   else if (!R.items.length) H += '<div class="sub">近くに、過去の実績のある場所が、ありません</div>';
   else {
     if (R.hint) H += '<div class="sub">遅れを取り戻す目安：1乗車あたり 約' + yen(R.hint.perRide) + '円（この時間帯の実績 約' + (Math.round(R.hint.rate * 10) / 10) + '回／営業1時間で換算）</div>';
@@ -1011,7 +1012,7 @@ function bkAlign() {
     if (c.contains('im')) { slot = document.querySelector('#' + (document.documentElement.getAttribute('data-ovp') || 'iv') + ' .ibk'); }
     else if (c.contains('hm')) { var d = $('hf').contentDocument, cur = d && scrOf(d); slot = cur && cur.querySelector('.hbar .back'); off = $('hf').getBoundingClientRect().top; }
     var b = slot ? slot.getBoundingClientRect() : null;
-    if (b && b.width > 20 && b.height > 20) { r.setProperty('--bkl', Math.round(b.left) + 'px'); r.setProperty('--bkt', Math.round(b.top + off) + 'px'); r.setProperty('--bkw', Math.round(b.width) + 'px'); r.setProperty('--bkh', Math.round(b.height) + 'px'); }
+    if (b && b.width > 20 && b.height > 20) { r.setProperty('--bkl', Math.round(b.left) + 'px'); r.setProperty('--bkt', Math.max(Math.round(b.top + off), Math.round(safeIns().t) + 2) + 'px'); r.setProperty('--bkw', Math.round(b.width) + 'px'); r.setProperty('--bkh', Math.round(b.height) + 'px'); }
     else { ['--bkl', '--bkt', '--bkw', '--bkh'].forEach(function (k) { r.removeProperty(k); }); }
   } catch (e) {}
 }
@@ -1325,17 +1326,25 @@ if ($('ogexp')) $('ogexp').onclick = ogExport;
 /* ---- 全ページ共通のスクロール制御（2026-11-29）：最上部・最下部を超えて引っ張っても、画面全体が動かない（バウンスなし）／内容が短いページは、スクロールしない／スクロールするのは内容の領域だけ。
    iOSのSafariもホーム画面のアプリも、CSSの overscroll-behavior だけでは、端のゴム引きを止められない場合があるため、指の動きが端を超える時だけ、動きを止める（touchmove・passive:false）。入力欄・2本指の拡大・横の動きは、止めない。
    戦略分析官の画面（iframe）にも、同じ制御をかける。 ---- */
+var SCLOG = [];
+function scLog(x) { try { SCLOG.push(x); if (SCLOG.length > 14) SCLOG.shift(); } catch (e) {} }
+function scState() { var vv = window.visualViewport; return 'Y' + Math.round(window.pageYOffset || 0) + '/vv' + (vv ? Math.round(vv.offsetTop) + ':' + Math.round(vv.height) : '-') + '/ih' + innerHeight; }
 function noBounce(doc) {
   if (!doc || doc.__nb) return; doc.__nb = 1;
-  var w = doc.defaultView, sx = 0, sy = 0, sc = null;
+  var w = doc.defaultView, isHost = (doc === document), sx = 0, sy = 0, sc = null, rest = null, cut = false;
+  function frozen() { return isHost && /(^|\s)(hm|im)(\s|$)/.test(doc.documentElement.className); }       /* 本体の画面全体（ルート）は、動かさない：営業入力などは、内容の領域（overlay・枠）だけが、スクロールする */
   function scr(el) { for (; el && el.nodeType === 1 && el !== doc.body && el !== doc.documentElement; el = el.parentElement) { var oy = w.getComputedStyle(el).overflowY; if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) return el; } return doc.scrollingElement || doc.documentElement; }
-  doc.addEventListener('touchstart', function (e) { if (e.touches.length !== 1) { sc = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; sc = scr(e.target); }, { passive: true });
+  doc.addEventListener('touchstart', function (e) { if (e.touches.length !== 1) { sc = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; sc = scr(e.target); cut = false; rest = (isHost && !/^(INPUT|TEXTAREA|SELECT)$/.test((doc.activeElement || {}).tagName || '')) ? (w.pageYOffset || 0) : null; }, { passive: true });          /* 基準の位置は、指を置いた時点のもの。指を離したら、捨てる（OSが決めた位置を、あとから、書き換えない） */
   doc.addEventListener('touchmove', function (e) {
     if (!sc || e.touches.length !== 1) return;
     var dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy; if (Math.abs(dx) > Math.abs(dy)) return;
     var root = (sc === doc.scrollingElement || sc === doc.documentElement || sc === doc.body), h = root ? w.innerHeight : sc.clientHeight, sh = sc.scrollHeight, top = root ? (w.pageYOffset || sc.scrollTop || 0) : sc.scrollTop;
-    if (sh <= h + 1 || (dy > 0 && top <= 0) || (dy < 0 && top + h >= sh - 1)) { if (e.cancelable) e.preventDefault(); }
+    var stop = (root && frozen()) || sh <= h + 1 || (dy > 0 && top <= 0) || (dy < 0 && top + h >= sh - 1);
+    if (stop && e.cancelable) { e.preventDefault(); cut = true; }
   }, { passive: false });
+  doc.addEventListener('touchend', function () { if (isHost) { scLog((isHost ? '本体' : '枠') + ' ' + (cut ? '端で停止' : '通常') + ' ' + scState()); if (frozen() && rest !== null && Math.abs((w.pageYOffset || 0) - rest) > 0 && !/^(INPUT|TEXTAREA|SELECT)$/.test((doc.activeElement || {}).tagName || '')) { try { w.scrollTo(0, rest); scLog('位置を戻した ' + rest); } catch (e) {} } rest = null; } }, { passive: true });
+  doc.addEventListener('touchcancel', function () { rest = null; }, { passive: true });
+  if (isHost) w.addEventListener('scroll', function () { if (frozen() && rest !== null && Math.abs((w.pageYOffset || 0) - rest) > 0 && !/^(INPUT|TEXTAREA|SELECT)$/.test((doc.activeElement || {}).tagName || '')) { scLog('ルートが動いた→戻す ' + scState() + ' 元' + rest); try { w.scrollTo(0, rest); } catch (e) {} } }, { passive: true });
 }
 try { noBounce(document); } catch (e) {}
 /* キーボード：表示中は、入力欄が隠れないように、下に余白を足し、入力欄を見える位置へ動かす。閉じたら、元の位置へ戻す（固定の戻るボタン・下部メニューの位置は、変えない） */
@@ -1343,8 +1352,11 @@ try { noBounce(document); } catch (e) {}
   var vv = window.visualViewport, root = document.documentElement;
   function kb() { var k = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0; root.style.setProperty('--kbh', k + 'px'); root.classList.toggle('kbd', k > 80); }
   if (vv) { vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); }
-  document.addEventListener('focusin', function (e) { var el = e.target; if (!el || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return; setTimeout(function () { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {} }, 300); });
-  document.addEventListener('focusout', function () { setTimeout(function () { if (!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) { try { window.scrollTo(0, 0); } catch (x) {} kb(); } }, 120); });
+  document.addEventListener('focusin', function (e) { var el = e.target; if (!el || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return; setTimeout(function () { kbReveal(el); }, 320); });
+  function kbReveal(el) {                                  /* 入力欄が、キーボードに隠れる時だけ、内容の領域（overlay）の中で、動かす。画面全体（window）は、動かさない */
+    try { var sc = el.parentElement; while (sc && sc !== document.body) { var oy = getComputedStyle(sc).overflowY; if ((oy === 'auto' || oy === 'scroll') && sc.scrollHeight > sc.clientHeight + 1) break; sc = sc.parentElement; }
+      if (!sc || sc === document.body) return; var vh = vv ? vv.height + vv.offsetTop : innerHeight, r = el.getBoundingClientRect(); if (r.bottom > vh - 12) sc.scrollTop += Math.round(r.bottom - (vh - 12)); } catch (x) {} }
+  document.addEventListener('focusout', function () { setTimeout(kb, 120); });
 })();
 /* ---- 営業履歴の取り込み（GO端末の写真・2026-11-29）----
    ・写真は、このiPhoneの中（IndexedDB）にだけ保存。通信しない・外へ送らない。オフラインでも保存できる。同じ写真（中身が同じ）は、二重に取り込まない。
@@ -1507,6 +1519,8 @@ function syDiag() {
   try { var pr = []; ['100vh', '100dvh', '100lvh', '100svh'].forEach(function (u) { var e = document.createElement('div'); e.style.cssText = 'position:fixed;left:0;top:0;width:1px;visibility:hidden;height:' + u; document.body.appendChild(e); pr.push(u + '=' + Math.round(e.getBoundingClientRect().height)); document.body.removeChild(e); });
     o.push('高さの候補：' + pr.join('／') + '／screen.height ' + Math.round(screen.height) + '／clientHeight ' + document.documentElement.clientHeight + '／画面−innerHeight ' + (SY.gap != null ? SY.gap : '-') + 'px（補正は、無効）／ホーム画面 ' + (navigator.standalone === true ? 'はい(navigator.standalone)' : (window.matchMedia && matchMedia('(display-mode: standalone)').matches ? 'はい(display-mode)' : 'いいえ'))); } catch (e) {}
   var inn = ''; try { var nv0 = d && d.querySelector('.screen.kb-on .nav'); inn = nv0 ? getComputedStyle(nv0).paddingBottom : ''; } catch (e) {} var si = safeIns(); o.push('枠の中のメニュー下余白 ' + inn); o.push('安全領域：上 ' + Math.round(si.t) + 'px／下 ' + Math.round(si.b) + 'px／表示枠 上端 ' + Math.round(f.getBoundingClientRect().top) + 'px・下端 ' + Math.round(f.getBoundingClientRect().bottom) + 'px／画面の高さ ' + innerHeight + 'px');
+  o.push('スクロール：' + scState() + '／ルート固定=' + (/(^|\s)(hm|im)(\s|$)/.test(document.documentElement.className) ? 'はい' : 'いいえ') + '／直近の操作：' + (SCLOG.length ? SCLOG.join(' | ') : 'なし'));
+  try { var hb0 = $('hbk'), hr = hb0.getBoundingClientRect(), hs = getComputedStyle(hb0); o.push('戻るボタン：' + (document.documentElement.classList.contains('bk') ? '表示する画面' : '表示しない画面（営業入力・主画面）') + '／display ' + hs.display + '／位置 上' + Math.round(hr.top) + ' 左' + Math.round(hr.left) + '／大きさ ' + Math.round(hr.width) + '×' + Math.round(hr.height)); } catch (e) {}
   o.push('窓口：' + (SY.keys && SY.keys.origin ? 'あり' : 'なし（同じサイトの d/）')); o.push('--- 経過 ---'); SY.log.forEach(function (x) { o.push(x); });
   return o.join('\n');
 }
@@ -1591,7 +1605,7 @@ $('synow').onclick = function () { if (!SY.keys) { syMsg('鍵が、まだ入っ�
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') syncCheck(false); });
 window.addEventListener('online', function () { syncCheck(false); });
 window.addEventListener('resize', navMeasure);
-</script><div id="bver" style="position:fixed;right:6px;top:max(2px,calc(var(--sat,0px) - 12px));z-index:99;font:10px/1 -apple-system,sans-serif;color:rgba(255,226,122,.75);pointer-events:none">試験版 V52｜D＝向きの固定なし</div><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
+</script><div id="bver" style="position:fixed;right:6px;top:max(2px,calc(var(--sat,0px) - 12px));z-index:99;font:10px/1 -apple-system,sans-serif;color:rgba(255,226,122,.75);pointer-events:none">試験版 V53｜D＝向きの固定なし</div><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
 function inset(side){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding-'+side+':env(safe-area-inset-'+side+')';document.body.appendChild(d);var k='padding'+side.charAt(0).toUpperCase()+side.slice(1),v=parseFloat(getComputedStyle(d)[k])||0;d.parentNode.removeChild(d);return v}
 function unit(u){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;height:'+u;document.body.appendChild(d);var v=Math.round(d.getBoundingClientRect().height);d.parentNode.removeChild(d);return v}
 function mm(q){try{return matchMedia(q).matches?'○':'×'}catch(e){return '?'}}
