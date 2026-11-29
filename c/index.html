@@ -5,7 +5,7 @@
 <style>
 :root{--gold:#f1c24a;--gold2:#FFE27A;--cut:#0a2468}
 *{box-sizing:border-box}
-html,body{margin:0;background:#040d29;color:#fff;font-family:-apple-system,"Hiragino Sans",sans-serif;-webkit-text-size-adjust:100%}
+html,body{margin:0;background:#040d29;color:#fff;font-family:-apple-system,"Hiragino Sans",sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none}
 body{min-height:100vh;background:transparent;padding:0 12px calc(28px + env(safe-area-inset-bottom));position:relative}
 body::after{content:none}
 body>*:not(#ov){position:relative;z-index:1}
@@ -150,6 +150,7 @@ html.hm body,html.im body{padding:0;min-height:0;overflow:hidden}
 .hpage:not(#iv){display:none}
 html.hm .hpage,html.hm #iv{display:none}
 html.im:not([data-ovp="iv"]) body>#iv{display:none}
+html.kbd.im body>#iv,html.kbd.im body>#mg,html.kbd.im body>#dg,html.kbd.im body>#gl,html.kbd.im body>#nb{padding-bottom:calc(var(--kbh,0px) + 60px)}
 .line{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;text-decoration:none;color:#fff;font-size:14px;line-height:1.4;padding:8px 14px!important}.line .lt{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.line b{color:#FFE27A}.line .go,.kb-ov .go{color:#FFE27A;font-weight:800;font-size:13px;line-height:1.2;white-space:nowrap}.line .go{flex:none;margin-left:auto}
 html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb{display:block;position:fixed;left:0;right:0;top:var(--sat);bottom:calc(var(--navh,0px) - var(--vfix));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 12px 20px;background:#040d29;z-index:5}
 html.im .hpage>header.hb:not(#ov),html.im body>#iv>header.hb,html.im body>#mg>header.hb,html.im body>#dg>header.hb,html.im body>#gl>header.hb,html.im body>#nb>header.hb{margin-top:2px;position:static}
@@ -199,37 +200,48 @@ html.bk body>#hbk #hbkb{display:flex;align-items:center;justify-content:center;b
 #pacebox .skrow{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}#pacebox .skrow b{text-align:right}#pacebox .skrow.sub2{font-size:13px;padding-left:10px;color:#cfd9f2}
 .skavg{color:#6cc8ff}.skco{color:#38c172}.skme{color:#b78bff}.skref{display:inline-block;font-size:10.5px;color:#ffd77a;border:1px solid #ffd77a;border-radius:8px;padding:0 5px}.skno{color:#9db0d8;font-style:italic}.sknote{font-size:11px;color:#9db0d8;margin:4px 0}
 .skt{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.skt th{color:#f5c542;font-weight:600;font-size:11px;text-align:right;border-bottom:1px solid rgba(245,197,66,.35);padding:3px 2px}.skt th:first-child,.skt td.lb{text-align:left}.skt td{text-align:right;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.08)}.skt td small{display:block;font-size:10px;color:#9db0d8}.skt tr.cur td{background:rgba(108,200,255,.14)}.skt td.wh{color:#fff;font-weight:700}
+#pudet summary{font-weight:700;font-size:14px;padding:8px 2px;cursor:pointer;color:#FFE27A;list-style:none}#pudet summary::-webkit-details-marker{display:none}#pudet[open] summary{margin-bottom:4px}
+#phbox .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}#phbox .two .btn2{margin:0}#phq .kv{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:4px 0;border-top:1px solid rgba(255,255,255,.18)}#phq .kv span{min-width:0;overflow-wrap:anywhere}#phchk .note{font-size:12.5px}
 </style></head><body>
 <div id="hbk"><a id="hbkb" href="#" role="button" aria-label="戻る">← 戻る</a><span id="hbke"></span><span id="hbkt"></span></div>
 <iframe id="hf" sandbox="allow-same-origin allow-scripts" title="戦略分析官" hidden></iframe><div id="sp"></div>
 <div id="iv">
 <header class="hb"><a id="ibk" class="ibk" href="#" role="button" aria-label="戻る">← 戻る</a><span class="emb" role="img" aria-label="黒田藤巴"></span><span class="ttl" data-bt="営業入力">営業入力</span></header>
-<div class="plate" id="pacebox" data-open="gl" role="link" tabindex="0" aria-label="戦況（タップで詳細）" style="cursor:pointer"><div class="note" style="margin:0">戦況：読み込み中…</div></div>
-<p class="note hint">停車中に操作してください（通信・Macは不要です）。</p>
+<p class="note hint">停車中に操作してください。入力時刻は、自動で記録します。</p>
 <div id="savebar">保存の確認中…</div>
-<div class="plate hero"><div class="lab">税込累計（暫定売上）</div><div class="big" id="total">0<small>円</small></div>
- <div class="sub" id="est">概算の税抜営収（参考）約0円</div><div class="sub" id="diff">1出番目標84,000円との差 —</div><div class="sub" id="pct" hidden>目標達成率 0％</div></div>
-<div class="g2"><div class="tile"><i class="pic taxi"></i><div class="tc"><span class="lb">GO無線</span><div class="nr"><b id="go">0<small>件</small></b><span class="pill" id="gop">0％</span></div></div></div><div class="tile"><i class="pic hand"></i><div class="tc"><span class="lb">手上げ</span><div class="nr"><b id="te">0<small>件</small></b><span class="pill" id="tep">0％</span></div></div></div>
- <div class="tile"><i class="pic no"></i><div class="tc"><span class="lb">乗車回数<small>（空転を除く）</small></span><div class="nr"><b id="rides">0<small>回</small></b></div></div></div><div class="tile"><i class="pic loop"></i><div class="tc"><span class="lb">空転</span><div class="nr"><b id="idle">0<small>回</small></b><span class="pill" id="idleamt">0円</span></div></div></div></div>
+<h3>簡易入力</h3>
 <div class="kinds" id="kinds"><button type="button" data-k="go" aria-pressed="true"><i class="pic btaxi"></i><span>GO無線</span></button><button type="button" data-k="teage" aria-pressed="false"><i class="pic bman"></i><span>手上げ</span></button><button type="button" data-k="idle" class="idle" aria-pressed="false"><i class="pic bloop"></i><span>空転</span></button></div>
+<input id="fare" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="料金（税込・円）" enterkeyhint="done" aria-label="料金">
+<button id="reg" type="button"><i class="pic chk"></i><span>この乗車を登録</span></button>
+<div id="msg" role="status"></div>
+<details class="plate" id="pudet"><summary>乗車時刻を、記録する（任意）</summary>
 <div class="plate" id="pubox"><div class="sub">乗車時刻（クールの判定に使います）</div>
  <button class="btn2" id="pubtn" type="button">乗車した（いまの時刻を記録）</button>
  <div class="gset"><span>手で入れる：</span><input id="pumanual" type="time" aria-label="乗車時刻"><button class="btn2" id="pucl" type="button" style="width:auto;min-height:40px;margin:0;padding:6px 12px">取り消す</button></div>
  <div class="note" id="punote"></div></div>
-<input id="fare" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="料金（税込・円）" enterkeyhint="done" aria-label="料金">
-<button id="reg" type="button"><i class="pic chk"></i><span>この乗車を登録</span></button>
-<div id="msg" role="status"></div>
-
-<a class="plate line" id="gline" href="#" data-open="gl"><span class="lt">売上目標：読み込み中…</span><span class="go">詳細 ▶</span></a>
-<a class="plate line" id="nline" href="#" data-open="nb"><span class="lt">近くの実績：現在地を取得しています…</span><span class="go">詳細 ▶</span></a>
-<h3>今日の履歴</h3><div class="plate" id="hist"><div class="note">まだありません</div></div>
+</details>
+<h3>営業履歴の取り込み</h3>
+<div class="plate" id="phbox"><div class="sub">GO端末の営業履歴を撮影、または、写真から選びます（複数まとめて選べます）。写真は、このiPhoneの中にだけ保存します。通信は、使いません。</div>
+<div class="two"><button class="btn2" id="phcam" type="button">写真を撮る</button><button class="btn2" id="phpick" type="button">写真を選ぶ（複数）</button></div>
+<input id="phcamf" type="file" accept="image/*" capture="environment" hidden><input id="phpickf" type="file" accept="image/*" multiple hidden>
+<div class="note" id="phnote">取り込んだ写真：0枚</div><div id="phq"></div>
+<button class="btn2" id="phres" type="button">読み取り結果ファイルを取り込む</button><input id="phresf" type="file" accept=".json,application/json" hidden>
+<div id="phchk"></div></div>
+<h3>本日の入力履歴</h3><div class="plate" id="hist"><div class="note">まだありません</div></div>
 <div class="note" id="undoarea"></div>
-<button id="resetbtn" type="button">本日の入力を一括リセット</button>
-<div class="note">リセットしても、履歴はバックアップされ、元に戻せます。</div>
 <a class="plate line" id="mglink" href="#" data-open="mg" style="display:none"><span class="lt">同期・バックアップの設定</span><span class="go">詳細 ▶</span></a>
 <div class="foot" aria-hidden="true"></div>
-<div id="ov" hidden><div class="dlg"><b>本日の入力を、一括リセットしますか？</b><p id="ovp"></p><div class="two"><button id="ovy" type="button">リセットする</button><button id="ovn" type="button">やめる</button></div></div></div>
 </div>
+<div id="hold" hidden>
+<div class="plate" id="pacebox" data-open="gl" role="link" tabindex="0" aria-label="戦況（タップで詳細）" style="cursor:pointer"><div class="note" style="margin:0">戦況：読み込み中…</div></div>
+<div class="plate hero"><div class="lab">税込累計（暫定売上）</div><div class="big" id="total">0<small>円</small></div>
+ <div class="sub" id="est">概算の税抜営収（参考）約0円</div><div class="sub" id="diff">1出番目標84,000円との差 —</div><div class="sub" id="pct" hidden>目標達成率 0％</div></div>
+<div class="g2"><div class="tile"><i class="pic taxi"></i><div class="tc"><span class="lb">GO無線</span><div class="nr"><b id="go">0<small>件</small></b><span class="pill" id="gop">0％</span></div></div></div><div class="tile"><i class="pic hand"></i><div class="tc"><span class="lb">手上げ</span><div class="nr"><b id="te">0<small>件</small></b><span class="pill" id="tep">0％</span></div></div></div>
+ <div class="tile"><i class="pic no"></i><div class="tc"><span class="lb">乗車回数<small>（空転を除く）</small></span><div class="nr"><b id="rides">0<small>回</small></b></div></div></div><div class="tile"><i class="pic loop"></i><div class="tc"><span class="lb">空転</span><div class="nr"><b id="idle">0<small>回</small></b><span class="pill" id="idleamt">0円</span></div></div></div></div>
+<a class="plate line" id="gline" href="#" data-open="gl"><span class="lt">売上目標：読み込み中…</span><span class="go">詳細 ▶</span></a>
+<a class="plate line" id="nline" href="#" data-open="nb"><span class="lt">近くの実績：現在地を取得しています…</span><span class="go">詳細 ▶</span></a>
+</div>
+<div id="ov" hidden><div class="dlg"><b>本日の入力を、一括リセットしますか？</b><p id="ovp"></p><div class="two"><button id="ovy" type="button">リセットする</button><button id="ovn" type="button">やめる</button></div></div></div>
 <div id="mg" class="hpage">
 <header class="hb"><a class="ibk" href="#" role="button" aria-label="戻る">← 戻る</a><span class="emb" role="img" aria-label="黒田藤巴"></span><span class="ttl" data-bt="管理">管理</span></header>
 <h3>ホームの自動同期</h3>
@@ -252,6 +264,9 @@ html.bk body>#hbk #hbkb{display:flex;align-items:center;justify-content:center;b
 <button class="btn2" id="packbtn" type="button">分析パックを取り込む</button>
 <input id="packf" type="file" accept=".json,application/json" hidden>
 <div class="note" id="packmsg">Macで作った「kanbei_analysis_pack.json」（iCloud Drive「官兵衛パック」）を選びます。通信は使わず、このiPhoneの中だけに保存します。営業の記録・バックアップには、触れません。</div>
+<h3>リセット</h3>
+<button id="resetbtn" type="button">本日の入力を一括リセット</button>
+<div class="note">リセットしても、履歴はバックアップされ、元に戻せます。</div>
 <div class="foot" aria-hidden="true"></div></div>
 <div id="dg" class="hpage">
 <header class="hb"><a class="ibk" href="#" role="button" aria-label="戻る">← 戻る</a><span class="emb" role="img" aria-label="黒田藤巴"></span><span class="ttl" data-bt="診断">診断</span></header>
@@ -444,7 +459,7 @@ function deliver(name, text, mime) {
 }
 function stamp() { var d = new Date(); return d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '_' + p2(d.getHours()) + p2(d.getMinutes()) + p2(d.getSeconds()); }
 $('exp').onclick = function () { var l = exportLines(); if (!l.length) { $('syncnote').textContent = '送る入力が、ありません'; return; } deliver('官兵衛入力_' + stamp() + '.txt', l.join('\n') + '\n', 'text/plain'); lsSet(KEYS.x, nowStr()); lsSet('kbt_bk_n', String(S.events.length)); render(); $('syncnote').textContent = l.length + '行を書き出しました。「ファイル」アプリの iCloud Drive「官兵衛入力」に保存すると、Macに取り込まれます（同じ入力は、1回だけ数えます）。'; };
-$('bak').onclick = function () { deliver('官兵衛入力_バックアップ_' + stamp() + '.json', JSON.stringify({ kind: 'kanbei-trial-backup', v: 2, events: S.events, resets: S.resets, backups: S.backups, breaks: BRK }), 'application/json'); $('syncnote').textContent = '全データのバックアップを書き出しました。「ファイル」アプリなどに保存してください。'; lsSet('kbt_bk_n', String(S.events.length)); render(); };
+$('bak').onclick = function () { deliver('官兵衛入力_バックアップ_' + stamp() + '.json', JSON.stringify({ kind: 'kanbei-trial-backup', v: 2, events: S.events, resets: S.resets, backups: S.backups, breaks: BRK, go: { recs: GOS.recs, links: GOS.links } }), 'application/json'); $('syncnote').textContent = '全データのバックアップを書き出しました。「ファイル」アプリなどに保存してください。'; lsSet('kbt_bk_n', String(S.events.length)); render(); };
 $('imp').onclick = function () { $('impf').click(); };
 $('impf').onchange = function () {
   var f = this.files[0]; if (!f) return; var r = new FileReader();
@@ -455,9 +470,10 @@ $('impf').onchange = function () {
           ((e.op === 'delete' || e.op === 'restore') ? true : (KJ[e.kind] !== undefined && typeof e.fare === 'number' && isFinite(e.fare) && e.fare >= 1 && e.fare <= 200000 && Math.floor(e.fare) === e.fare));
         if (!okEv) { bad++; return; }
         if (!have[e.id + e.op + e.target + e.at]) { var ne = { n: S.events.length + 1, id: e.id, op: e.op, target: e.target || '', kind: (e.op === 'delete' || e.op === 'restore') ? '' : e.kind, fare: (e.op === 'delete' || e.op === 'restore') ? 0 : e.fare, at: e.at };
-          if (typeof e.pu === 'string' && dtParse(e.pu)) ne.pu = e.pu; if (e.pusrc === 'tap' || e.pusrc === 'manual' || e.pusrc === 'input') ne.pusrc = e.pusrc;
+          if (typeof e.pu === 'string' && dtParse(e.pu)) ne.pu = e.pu; if (e.pusrc === 'tap' || e.pusrc === 'manual' || e.pusrc === 'input' || e.pusrc === 'go') ne.pusrc = e.pusrc;
           S.events.push(ne); added++; } });
       mergeBreaks(j.breaks);
+      try { if (j.go && typeof j.go === 'object') { for (var gk in (j.go.recs || {})) if (!GOS.recs[gk]) GOS.recs[gk] = j.go.recs[gk]; for (var gl in (j.go.links || {})) if (!GOS.links[gl]) GOS.links[gl] = j.go.links[gl]; goSave(); } } catch (e2) {}                  /* 営業履歴の取り込みの記録（番号・実際の乗降時刻）も、戻す。同じ番号は、二重に増やさない */
       if (!save()) throw 0; $('syncnote').textContent = 'バックアップから ' + added + '件を戻しました（すでにある記録は、そのままです）。' + (bad ? ' 形式が正しくない ' + bad + '件は、取り込みませんでした。' : ''); render(); } catch (e) { $('syncnote').textContent = 'バックアップを読み込めませんでした'; } };
   r.readAsText(f);
 };
@@ -601,27 +617,31 @@ function paceCurrent() {
 function paceCoolIdx(nowM) { return nowM < 780 ? 0 : (nowM < 1080 ? 1 : (nowM < 1320 ? 2 : 3)); }
 function paceRefBadge(n) { return n === 0 ? '<span class="skno">データなし</span>' : (n <= 2 ? '<span class="skref">参考' + n + '出番</span>' : ''); }
 function paceCoolTable(R) {                                  /* 第1〜第4クールを、常に表示：本日（白）・曜日の平均（水色）・個人目標（紫）。いまのクールは、強調 */
-  var cur = paceCoolIdx(R.nowM), H = '<table class="skt"><tr><th>クール</th><th>本日</th><th>' + esc(R.wd) + '曜の平均</th><th>個人目標</th></tr>';
+  var cur = R.before ? -1 : paceCoolIdx(R.nowM), H = '<table class="skt"><tr><th>クール</th><th>本日</th><th>' + esc(R.wd) + '曜の平均</th><th>個人目標</th></tr>';
   R.coolRows.forEach(function (c, i) {
     H += '<tr' + (i === cur ? ' class="cur"' : '') + '><td class="lb">' + esc(c.name) + (i === cur ? '<small>いま</small>' : '') + '<small>' + ['7:00〜13:00', '13:00〜18:00', '18:00〜22:00', '22:00〜翌3:00'][i] + '</small></td><td class="wh">' + (c.today === null ? '—' : yen(c.today)) + '</td><td class="skavg">' + (c.avg === null ? '—' : yen(c.avg)) + '</td><td class="skme">' + (c.target === null ? '—' : yen(c.target)) + '</td></tr>';
   });
   return H + '</table>' + (R.nUsed <= 2 ? '<div class="sknote">' + esc(R.wd) + '曜の平均は、' + (R.nUsed === 0 ? '比べられる出番がなく、数字を補いません（<b>データなし</b>）' : '<b>参考</b>（比べられる出番が' + R.nUsed + '件）') + '。</div>' : '');
 }
-function renderPaceBox() {
-  var b = $('pacebox'); if (!b) return; var R = null; try { R = paceCurrent(); } catch (e) {}
-  if (!R) { b.innerHTML = '<div class="sknote" style="margin:0">戦況を計算できませんでした</div>'; return; }
+function paceBoxHtml() {                                       /* 戦況の中身（営業状況の画面に出す）。営業入力は、入力専用 */
+  var R = null; try { R = paceCurrent(); } catch (e) {}
+  if (!R) return '<div class="sknote" style="margin:0">戦況を計算できませんでした</div>';
   var T = R.tg, cn = T.company - R.todayEx, pn = T.personal - R.todayEx, lvl = R.verdict.level;
   var lv = { before: '営業開始前', good: '同時刻平均を上回る', even: '同時刻平均と同じ', bad: '同時刻平均を下回る', none: '' }[lvl];
-  var H = '<div class="skh"><span>' + esc(R.wd) + '曜 ' + esc(nowStr().slice(-5)) + '・第' + (paceCoolIdx(R.nowM) + 1) + 'クール</span><b class="' + (lvl === 'good' ? 'pos' : (lvl === 'bad' ? 'neg' : 'skmute')) + '">' + esc(lv) + '</b></div>';
+  var H = '<div class="skh"><span>' + esc(R.wd) + '曜 ' + esc(nowStr().slice(-5)) + (R.before ? '・営業開始前' : '・第' + (paceCoolIdx(R.nowM) + 1) + 'クール') + '</span><b class="' + (lvl === 'good' ? 'pos' : (lvl === 'bad' ? 'neg' : 'skmute')) + '">' + esc(lv) + '</b></div>';
   H += '<div class="sklab">本日の累計営収（税抜）</div><div class="skbig">' + yen(R.todayEx) + '<small>円</small></div>';
   H += '<div class="sk2"><div class="skt2 co"><span>会社目標まで あと</span><b>' + (cn <= 0 ? '達成' : yen(cn) + '<small>円</small>') + '</b><em>目標 ' + yen(T.company) + '円</em></div><div class="skt2 me"><span>個人目標まで あと</span><b>' + (pn <= 0 ? '達成' : yen(pn) + '<small>円</small>') + '</b><em>目標 ' + yen(T.personal) + '円</em></div></div>';
-  if (lvl === 'before') { b.innerHTML = H + '<div class="sknote">営業開始前です（開始予定 ' + esc(GCFG.start) + '）。比較と遅れの判定は、営業開始後に行います。</div>' + paceCoolTable(R); return; }
+  if (lvl === 'before') return H + '<div class="sknote">営業開始前です（開始予定 ' + esc(GCFG.start) + '）。比較と遅れの判定は、営業開始後に行います。</div>' + paceCoolTable(R);
   var dayTo = R.dayAvg ? R.dayAvg.avg - R.todayEx : null;
   H += '<div class="skrow"><span>' + esc(R.wd) + '曜の1出番平均' + (R.dayAvg ? '（' + R.dayAvg.n + '出番）' : '') + '</span><b class="skavg">' + (R.dayAvg ? yen(R.dayAvg.avg) + '円' : 'データなし') + '</b></div>';
   if (R.dayAvg) H += '<div class="skrow sub2"><span>その平均まで</span><b>' + (dayTo <= 0 ? '超えています（' + sg(-dayTo) + '円）' : 'あと' + yen(dayTo) + '円') + '</b></div>';
   H += '<div class="skrow"><span>同時刻の平均' + (R.avg !== null ? '（' + R.nUsed + '出番）' : '') + '</span><b class="skavg">' + (R.avg === null ? 'データなし' : yen(R.avg) + '円') + '</b></div>';
   if (R.avg !== null) H += '<div class="skrow sub2"><span>同時刻との差額</span><b class="' + (R.diff >= 0 ? 'pos' : 'neg') + '">' + sg(R.diff) + '</b></div>' + (R.refOnly ? '<div class="sknote" style="margin:0">' + paceRefBadge(R.nUsed) + (R.elapsed ? '出庫からの経過時間で揃えた参考値' : '') + '</div>' : '');
-  b.innerHTML = H + paceCoolTable(R);
+  return H + paceCoolTable(R);
+}
+function renderPaceBox() {                                      /* 本体（隠し領域）と、営業状況の画面（枠の中）の、両方を更新 */
+  var h = paceBoxHtml(), b = $('pacebox'); if (b) b.innerHTML = h;
+  try { var d = $('hf').contentDocument; if (d) [].forEach.call(d.querySelectorAll('.kb-pace'), function (el) { el.innerHTML = h; }); } catch (e) {}
 }
 function paceHtml() {                                         /* 売上目標の詳しい画面：比率・達成率・時間単価は、出さない（残額と、平均との差額だけ）。金額は、すべて税抜 */
   var R = paceCurrent(), H = '<div class="gh">戦況の3本柱（同曜日平均・同時刻比較・会社目標）</div>';
@@ -654,14 +674,16 @@ function renderGoal() {
   window.LASTG = G2; var cur = G2.cools[G2.cur], H = '';
   H += '<div class="lab">税抜営収（空転を除く）</div><div class="big">' + yen(G2.total) + '<small>円</small></div>';
   H += '<div class="sub">金額は、すべて税抜（乗車料金の入力は、税込のまま）</div>';
-  H += '<div class="gh">現在のクール：' + esc(cur.name) + '（' + esc(cur.span) + '）' + (G2.beforeStart ? '　※開始前' : '') + '</div>';
-  var pc = cur.target ? Math.round(cur.sales / cur.target * 1000) / 10 : 0;
-  H += '<div class="gr"><span>税抜目標</span><b>' + yen(cur.target) + '円</b></div><div class="gr"><span>このクールの実績</span><b>' + yen(cur.sales) + '円</b></div>';
-  H += '<div class="gbar' + (pc >= 100 ? ' over' : '') + '"><i style="width:' + Math.min(100, pc) + '%"></i><span>' + pc + '％</span></div>';
+  H += G2.beforeStart ? '<div class="gh">営業開始前（開始予定 ' + esc(GCFG.start) + '）</div>' : '<div class="gh">現在のクール：' + esc(cur.name) + '（' + esc(cur.span) + '）</div>';
+  if (!G2.beforeStart) {                                                          /* 営業開始前は、どのクールも「いま」ではない＝このクールの実績・達成率は出さない */
+    var pc = cur.target ? Math.round(cur.sales / cur.target * 1000) / 10 : 0;
+    H += '<div class="gr"><span>税抜目標</span><b>' + yen(cur.target) + '円</b></div><div class="gr"><span>このクールの実績</span><b>' + yen(cur.sales) + '円</b></div>';
+    H += '<div class="gbar' + (pc >= 100 ? ' over' : '') + '"><i style="width:' + Math.min(100, pc) + '%"></i><span>' + pc + '％</span></div>';
+  }
   try { H += paceHtml(); } catch (e) {}
   H += '<div class="gh">クール別</div><div class="gt h"><span>クール</span><span style="text-align:right">税抜目標</span><span style="text-align:right">実績</span><span style="text-align:right">達成率</span></div>';
   G2.cools.forEach(function (c, i) { var r = c.target ? Math.round(c.sales / c.target * 1000) / 10 : 0;
-    H += '<div class="gt' + (i === G2.cur ? ' cur' : '') + '"><span>' + esc(c.name) + '<br>' + esc(c.span) + '</span><b>' + yen(c.target) + '</b><b>' + yen(c.sales) + '</b><b>' + r + '％</b></div>'
+    H += '<div class="gt' + (i === G2.cur && !G2.beforeStart ? ' cur' : '') + '"><span>' + esc(c.name) + '<br>' + esc(c.span) + '</span><b>' + yen(c.target) + '</b><b>' + yen(c.sales) + '</b><b>' + r + '％</b></div>'
        + '<div class="note" style="margin:0 0 2px;padding:0 4px">終了時の累計目標 ' + yen(c.cum) + '円' + (c.nInput ? '／入力時刻で判定 ' + c.nInput + '件' : '') + '</div>'; });
   var t = G2.to22;
   H += '<div class="gh">22:00までの目標</div><div class="gr"><span>累計目標（第1〜第3）</span><b>' + yen(t.target) + '円</b></div>';
@@ -920,7 +942,7 @@ function scrOf(d) { return d.querySelector('.screen.kb-on') || d.querySelector('
 function navMeasure() { try { var f = $('hf'), d = f.contentDocument; if (!d) return; var sc = scrOf(d); var n = (sc && sc.querySelector('.nav')) || d.querySelector('.nav'); if (!n) return; var r = n.getBoundingClientRect(), ft = f.getBoundingClientRect().top; var h = Math.max(0, Math.round(window.innerHeight + (SY.vfix || 0) - (r.top + ft)));   /* 表示枠は、安全領域の内側にあるため、枠の上端の分を、足す */ document.documentElement.style.setProperty('--navh', h + 'px'); } catch (e) {} }
 
 /* ===== 入力データの連携（営業入力 → 営業状況・営業日報・営業分析）。同じ端末の中の記録（entries）から、今日の暫定値を作り、戦略分析官の各画面に、カードとして差し込む。通信なし・オフラインでも動く。日報で確定した値とは、別の欄（暫定）として表示する ===== */
-var LIVE_IDS = { status: ['sum', 'cool'], s1: ['sum', 'cool'], nippo: ['list'], s2: ['list'], settings: ['lk-mg', 'lk-dg'], s4: ['lk-mg', 'lk-dg'], goal: ['lk-gl'], strategy: ['lk-nb'] };
+var LIVE_IDS = { status: ['pace', 'sum', 'cool'], s1: ['pace', 'sum', 'cool'], nippo: ['list'], s2: ['list'], settings: ['lk-mg', 'lk-dg'], s4: ['lk-mg', 'lk-dg'], goal: ['lk-gl'], strategy: ['lk-nb'] };
 var LK = { 'lk-mg': ['mg', '同期・バックアップ', '鍵ファイル・最新の確認・バックアップの書き出しと復元・分析パック'], 'lk-dg': ['dg', '診断', '端末内の保存の確認・同期の診断'], 'lk-gl': ['gl', '今日の売上目標（クール別）', 'この端末の入力から、クールごとの目標と実績・必要な売上・休憩'], 'lk-nb': ['nb', 'いま向かうなら（現在地から）', '現在地に近い、過去の実績のある場所'] };
 var LIVE_CSS = '.kb-hasog .orig-old{display:none!important}' + '.kb-og .ogg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0}.kb-og .ogg h4{margin:0 0 4px;font-size:13px;color:#FFE27A;text-align:center}.kb-og .ogc{min-width:0}.kb-og .ogg a{display:block;margin:0 0 6px;text-decoration:none}.kb-og .ogg img{width:100%;height:auto;object-fit:contain;border:1.5px solid #FFD34F;border-radius:8px;display:block;background:#051446;box-sizing:border-box}.kb-og .ogg .sm{text-align:center;padding:30px 0}.kb-og .ogg a{touch-action:manipulation}.kb-og .ogadd{display:block;text-align:center;margin-top:6px;padding:10px;border:1.5px solid #FFD34F;border-radius:10px;color:#FFE27A;text-decoration:none;font-weight:700;font-size:14px}' + '.kb-live{border:1.5px solid rgba(255,211,79,.85);border-radius:14px;background:rgba(5,20,78,.95);padding:8px 12px;margin:0 0 8px;color:#fff;font-size:14px;line-height:1.65;text-shadow:none;position:relative;z-index:1}.kb-live h3{margin:0 0 4px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;min-height:0!important;font-size:15px!important;line-height:1.4!important;color:#FFE27A;font-weight:800;letter-spacing:.02em}.kb-live .kv{display:flex;justify-content:space-between;gap:8px;border-top:1px solid rgba(255,255,255,.12);padding:3px 0}.kb-live .kv:first-of-type{border-top:0}.kb-live .kv b{color:#fff;font-weight:800}.kb-live .sm{font-size:12px;color:#cfe0ff;margin-top:6px}.kb-live .neg{color:#ff8a7a}.kb-live .pos{color:#8fe3a0}.kb-ov{display:block;text-decoration:none!important;color:#fff!important}.kb-ov .go{display:block;text-align:right;color:#FFE27A;font-weight:800;margin-top:4px}';
 function liveStats() {
@@ -933,6 +955,7 @@ function liveStats() {
   return o;
 }
 function liveHtml(kindKey) {
+  if (kindKey === 'pace') return '<h3>リアルタイム戦況</h3><div class="plate kb-pace" id="pacebox" data-open="gl" role="link" tabindex="0" aria-label="戦況（タップで詳細）" style="cursor:pointer">' + paceBoxHtml() + '</div><a class="kb-ov kb-lk" href="#" data-ov="gl"><h3>今日の売上目標（クール別）</h3><div class="sm">クールごとの目標と実績・必要な売上・休憩</div><span class="go">詳細 ▶</span></a><a class="kb-ov kb-lk" href="#" data-ov="nb"><h3>近くの実績</h3><div class="sm">現在地に近い、過去の実績のある場所</div><span class="go">詳細 ▶</span></a>';
   var o = liveStats(), h = '<h3>' + (kindKey === 'list' ? '本日の入力（iPhone・暫定）' : (kindKey === 'cool' ? '本日のクール別（iPhone・暫定）' : '本日の営業（iPhone・暫定）')) + '</h3>';
   function kv(a, b, c) { return '<div class="kv"><span>' + a + '</span><b' + (c ? ' class="' + c + '"' : '') + '>' + b + '</b></div>'; }
   if (kindKey === 'sum') {
@@ -949,10 +972,14 @@ function liveHtml(kindKey) {
   }
   return h + (kindKey === 'cool' ? '<div class="sm">日報で確定するまでの暫定値です（この端末の入力から計算）。</div>' : '');      /* 注記は、営業状況の一番下に1回だけ（見出しにも「暫定」あり。改善案1） */
 }
+function paceCss() {                                        /* 戦況の見た目は、本体のスタイルをそのまま借りる（二重管理しない）。#paceboxと.sk系の規則だけ */
+  var out = ''; try { [].forEach.call(document.styleSheets, function (sh) { [].forEach.call(sh.cssRules || [], function (r) { if (r.selectorText && /#pacebox|^\.sk(avg|co|me|ref|no|note|t)\b/.test(r.selectorText)) out += r.cssText; }); }); } catch (e) {}
+  return out + '.kb-live .kb-pace{border:2px solid #f1c24a;border-radius:16px;padding:10px 12px;background:rgba(2,10,44,.55);color:#fff;margin:4px 0 8px}.kb-live .kb-pace .pos{color:#8bff9c}.kb-live .kb-pace .neg{color:#ff9a8a}';
+}
 function liveInject() {
   try {
     var f = $('hf'), d = f.contentDocument; if (!d || !d.body) return;
-    if (!d.getElementById('kb-live-css')) { var st = d.createElement('style'); st.id = 'kb-live-css'; st.textContent = LIVE_CSS; d.head.appendChild(st); }
+    if (!d.getElementById('kb-live-css')) { var st = d.createElement('style'); st.id = 'kb-live-css'; st.textContent = LIVE_CSS + paceCss(); d.head.appendChild(st); }
     var old = d.querySelectorAll('.kb-live:not(.kb-og)'); for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
     try { ogInject(d); } catch (e) {}
     for (var id in LIVE_IDS) {
@@ -1295,15 +1322,140 @@ function ogExport() {
       var r = rs[i++], fr = new FileReader(); fr.onload = function () { out.push({ date: r.date, side: r.side, hash: r.hash, ts: r.ts, w: r.w, h: r.h, b64: String(fr.result).split(',')[1] }); nx(); }; fr.readAsDataURL(r.blob); })(); });
 }
 if ($('ogexp')) $('ogexp').onclick = ogExport;
+/* ---- 全ページ共通のスクロール制御（2026-11-29）：最上部・最下部を超えて引っ張っても、画面全体が動かない（バウンスなし）／内容が短いページは、スクロールしない／スクロールするのは内容の領域だけ。
+   iOSのSafariもホーム画面のアプリも、CSSの overscroll-behavior だけでは、端のゴム引きを止められない場合があるため、指の動きが端を超える時だけ、動きを止める（touchmove・passive:false）。入力欄・2本指の拡大・横の動きは、止めない。
+   戦略分析官の画面（iframe）にも、同じ制御をかける。 ---- */
+function noBounce(doc) {
+  if (!doc || doc.__nb) return; doc.__nb = 1;
+  var w = doc.defaultView, sx = 0, sy = 0, sc = null;
+  function scr(el) { for (; el && el.nodeType === 1 && el !== doc.body && el !== doc.documentElement; el = el.parentElement) { var oy = w.getComputedStyle(el).overflowY; if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) return el; } return doc.scrollingElement || doc.documentElement; }
+  doc.addEventListener('touchstart', function (e) { if (e.touches.length !== 1) { sc = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; sc = scr(e.target); }, { passive: true });
+  doc.addEventListener('touchmove', function (e) {
+    if (!sc || e.touches.length !== 1) return;
+    var dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy; if (Math.abs(dx) > Math.abs(dy)) return;
+    var root = (sc === doc.scrollingElement || sc === doc.documentElement || sc === doc.body), h = root ? w.innerHeight : sc.clientHeight, sh = sc.scrollHeight, top = root ? (w.pageYOffset || sc.scrollTop || 0) : sc.scrollTop;
+    if (sh <= h + 1 || (dy > 0 && top <= 0) || (dy < 0 && top + h >= sh - 1)) { if (e.cancelable) e.preventDefault(); }
+  }, { passive: false });
+}
+try { noBounce(document); } catch (e) {}
+/* キーボード：表示中は、入力欄が隠れないように、下に余白を足し、入力欄を見える位置へ動かす。閉じたら、元の位置へ戻す（固定の戻るボタン・下部メニューの位置は、変えない） */
+(function () {
+  var vv = window.visualViewport, root = document.documentElement;
+  function kb() { var k = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0; root.style.setProperty('--kbh', k + 'px'); root.classList.toggle('kbd', k > 80); }
+  if (vv) { vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb); }
+  document.addEventListener('focusin', function (e) { var el = e.target; if (!el || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return; setTimeout(function () { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) {} }, 300); });
+  document.addEventListener('focusout', function () { setTimeout(function () { if (!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) { try { window.scrollTo(0, 0); } catch (x) {} kb(); } }, 120); });
+})();
+/* ---- 営業履歴の取り込み（GO端末の写真・2026-11-29）----
+   ・写真は、このiPhoneの中（IndexedDB）にだけ保存。通信しない・外へ送らない。オフラインでも保存できる。同じ写真（中身が同じ）は、二重に取り込まない。
+   ・読み取り結果（Macで作る「GO履歴」ファイル）の1件＝{no 営業履歴番号, kind go|teage|idle|null, pu 乗車時刻, dr 降車時刻, from, to, fare 税込料金}。読めない項目は null（推測で補わない）。
+   ・照合（goPlan）：簡易入力と、次の全部が合う時だけ結びつける＝同じ営業日／区分が矛盾しない／料金が同じ／降車時刻と入力時刻が15分以内／1対1。金額だけでは、決めない。
+     複数の候補がある・番号が同じで内容が違う・必須の項目が読めない、は、確認対象（自動では、決めない）。
+   ・入力時刻（at）と、実際の乗降時刻（GOS.links／pu）は、別に保存。簡易入力の記録（イベント）の形式は、変えない。 */
+var GOK = 'kbt_go', GO_WIN = 15 * 60000;
+var GOS = (function () { try { var j = JSON.parse(localStorage.getItem(GOK) || 'null'); if (j && j.v === 1 && Array.isArray(j.photos)) { j.recs = j.recs || {}; j.links = j.links || {}; j.check = j.check || []; return j; } } catch (e) {} return { v: 1, photos: [], recs: {}, links: {}, check: [] }; })();
+function goSave() { try { localStorage.setItem(GOK, JSON.stringify(GOS)); return true; } catch (e) { return false; } }
+function goKey(r) { var t = r.dr || r.pu || ''; return (t ? bizDate(t) : '') + '#' + String(r.no || ''); }
+function goSame(a, b) { return a.fare === b.fare && (a.dr || '') === (b.dr || '') && (a.pu || '') === (b.pu || '') && (a.kind || '') === (b.kind || ''); }
+function goCheckWhy(r) {
+  if (!r || typeof r !== 'object') return '形式が違います';
+  if (!r.no || !/^[0-9A-Za-z\-_]{1,20}$/.test(String(r.no))) return '営業履歴番号が読めません';
+  if (!(Number.isInteger(r.fare) && r.fare >= 1 && r.fare <= 200000)) return '料金が読めません';
+  if (!r.dr || !dtParse(r.dr)) return '降車時刻が読めません';
+  if (r.pu && !dtParse(r.pu)) return '乗車時刻が読めません';
+  if (r.kind && !KJ[r.kind]) return '乗車の種類が読めません';
+  return '';
+}
+function goPlan(recs, ents, store) {
+  var plan = { link: [], add: [], dup: [], check: [] }, seen = {}, ok = [];
+  recs.forEach(function (r) {
+    var why = goCheckWhy(r); if (why) { plan.check.push({ rec: r, why: why }); return; }
+    var k = goKey(r), old = store.recs[k] || seen[k];
+    if (old) { if (goSame(old, r)) plan.dup.push(r); else plan.check.push({ rec: r, why: '同じ番号で、内容が違います（先に取り込んだ内容を、変えません）' }); return; }
+    seen[k] = r; ok.push(r);
+  });
+  var free = ents.filter(function (e) { return !e.deleted && !store.links[e.id]; }), cand = {}, back = {};
+  ok.forEach(function (r) {
+    var dt = dtParse(r.dr).getTime();
+    cand[goKey(r)] = free.filter(function (e) { var a = dtParse(e.at); return a && bizDate(e.at) === bizDate(r.dr) && e.fare === r.fare && (!r.kind || r.kind === e.kind) && Math.abs(a.getTime() - dt) <= GO_WIN; });
+    cand[goKey(r)].forEach(function (e) { (back[e.id] = back[e.id] || []).push(r); });
+  });
+  ok.forEach(function (r) {
+    var c = cand[goKey(r)];
+    if (c.length === 1 && back[c[0].id].length === 1) plan.link.push({ entry: c[0], rec: r });
+    else if (c.length === 0) { if (r.kind) plan.add.push(r); else plan.check.push({ rec: r, why: '簡易入力に該当がなく、種類（GO無線・手上げ・空転）も読めないため、追加しません' }); }
+    else plan.check.push({ rec: r, why: '候補の入力が複数あります（同額・近い時刻）。金額だけでは決められません' });
+  });
+  return plan;
+}
+function goApply(plan) {
+  var n = { link: 0, add: 0 };
+  plan.link.forEach(function (x) {
+    var r = x.rec, e = x.entry;
+    if (r.pu && bizDate(r.pu) === bizDate(e.at)) { var ev = append('edit', { target: e.id, kind: e.kind, fare: e.fare, at: e.at, pu: r.pu, pusrc: 'go' }); if (!commit(ev)) return; }       /* 入力時刻（at）は、そのまま。実際の乗車時刻だけを、足す */
+    GOS.recs[goKey(r)] = r; GOS.links[e.id] = { key: goKey(r), no: r.no, pu: r.pu || '', dr: r.dr, from: r.from || '', to: r.to || '' }; n.link++;
+  });
+  plan.add.forEach(function (r) {
+    var o = { kind: r.kind, fare: r.fare, at: r.dr }; if (r.pu && bizDate(r.pu) === bizDate(r.dr)) { o.pu = r.pu; o.pusrc = 'go'; }
+    var ev = append('add', o); if (!commit(ev)) return;
+    GOS.recs[goKey(r)] = r; GOS.links[ev.id] = { key: goKey(r), no: r.no, pu: r.pu || '', dr: r.dr, from: r.from || '', to: r.to || '', fromPhoto: true }; n.add++;
+  });
+  plan.dup.forEach(function () {});
+  GOS.check = plan.check.map(function (c) { return { no: c.rec && c.rec.no || '', dr: c.rec && c.rec.dr || '', fare: c.rec && c.rec.fare || null, why: c.why }; });
+  goSave(); return n;
+}
+function goImportJson(text) {
+  var j; try { j = JSON.parse(text); } catch (e) { return { err: 'ファイルが読めません' }; }
+  if (!j || j.version !== 1 || !Array.isArray(j.records)) return { err: 'GO履歴の形式ではありません' };
+  var days = {}; j.records.forEach(function (r) { if (r && r.dr && dtParse(r.dr)) days[bizDate(r.dr)] = 1; });
+  var ents = []; Object.keys(days).forEach(function (d) { ents = ents.concat(entries(d)); });
+  var plan = goPlan(j.records, ents, GOS), n = goApply(plan);
+  return { n: n, dup: plan.dup.length, check: plan.check.length, total: j.records.length };
+}
+function goIdb() { return new Promise(function (res, rej) { try { var q = indexedDB.open('kb_go', 1); q.onupgradeneeded = function () { q.result.createObjectStore('photos', { keyPath: 'id' }); }; q.onsuccess = function () { res(q.result); }; q.onerror = function () { rej(q.error); }; } catch (e) { rej(e); } }); }
+function goHash(f) {
+  return f.arrayBuffer().then(function (b) { return crypto.subtle.digest('SHA-256', b); }).then(function (d) { return [].map.call(new Uint8Array(d), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); })
+    .catch(function () { return 'w' + f.size + '-' + (f.lastModified || 0) + '-' + f.name; });
+}
+function goAddPhotos(files) {
+  var list = [].slice.call(files || []), added = 0, dup = 0, fail = 0;
+  return list.reduce(function (p, f) {
+    return p.then(function () { return goHash(f).then(function (h) {
+      if (GOS.photos.some(function (x) { return x.hash === h; })) { dup++; return; }
+      var id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      return goIdb().then(function (db) { return new Promise(function (res, rej) { var tx = db.transaction('photos', 'readwrite'); tx.objectStore('photos').put({ id: id, blob: f, name: f.name, hash: h, at: nowStr() }); tx.oncomplete = res; tx.onerror = function () { rej(tx.error); }; }); })
+        .then(function () { GOS.photos.push({ id: id, name: f.name || '写真', hash: h, size: f.size, at: nowStr(), status: 'saved' }); added++; }, function () { fail++; });
+    }); });
+  }, Promise.resolve()).then(function () { goSave(); goRender(); return { added: added, dup: dup, fail: fail }; });
+}
+function goRender() {
+  var n = GOS.photos.length, note = $('phnote'); if (!note) return;
+  note.textContent = '取り込んだ写真：' + n + '枚（読み取り待ち ' + GOS.photos.filter(function (p) { return p.status === 'saved'; }).length + '枚）／結びついた入力：' + Object.keys(GOS.links).length + '件';
+  var q = $('phq'); if (q) q.innerHTML = GOS.photos.slice(-6).reverse().map(function (p) { return '<div class="kv"><span>' + esc(String(p.at).slice(-11)) + '　' + esc(p.name) + '</span><b>保存済み</b></div>'; }).join('');
+  var c = $('phchk'); if (c) c.innerHTML = GOS.check.length ? '<h3>確認が必要な記録（' + GOS.check.length + '件）</h3>' + GOS.check.map(function (x) { return '<div class="note">番号 ' + esc(String(x.no || '（不明）')) + '／' + esc(String(x.dr || '時刻不明')) + '／' + (x.fare ? yen(x.fare) + '円' : '料金不明') + '：' + esc(x.why) + '</div>'; }).join('') : '';
+}
+(function () {
+  function bind() {
+    var cam = $('phcam'), pick = $('phpick'), cf = $('phcamf'), pf = $('phpickf'), rs = $('phres'), rf = $('phresf'); if (!cam) return;
+    cam.onclick = function () { cf.value = ''; cf.click(); }; pick.onclick = function () { pf.value = ''; pf.click(); }; rs.onclick = function () { rf.value = ''; rf.click(); };
+    function got(inp) { return function () { var fs = inp.files; if (!fs || !fs.length) return; goAddPhotos(fs).then(function (r) { $('phnote').textContent = '写真 ' + r.added + '枚を保存' + (r.dup ? '／同じ写真 ' + r.dup + '枚は、取り込み済みのため、とばしました' : '') + (r.fail ? '／保存できなかった写真 ' + r.fail + '枚' : ''); }); }; }
+    cf.onchange = got(cf); pf.onchange = got(pf);
+    rf.onchange = function () { var f = rf.files && rf.files[0]; if (!f) return; var rd = new FileReader(); rd.onload = function () { var r = goImportJson(String(rd.result || '')); if (r.err) { $('phnote').textContent = r.err; return; } $('phnote').textContent = '読み取り結果 ' + r.total + '件：結びつけ ' + r.n.link + '・新規追加 ' + r.n.add + '・取り込み済み ' + r.dup + '・確認が必要 ' + r.check; render(); goRender(); }; rd.readAsText(f); };
+    goRender();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
+})();
 function homeWire() {
   try {
     var f = $('hf'), d = f.contentDocument; if (!d || !d.body || !d.querySelector('.screen')) return;
     var st = d.createElement('style');
-    st.textContent = '.nav{padding-bottom:0!important}.screen,#home.screen{padding-bottom:124px!important}.screen:not(#home){padding-top:2px!important}.hbar{height:44px!important;margin-bottom:4px!important}body.kbnav .screen{display:none!important}body.kbnav .screen.kb-on{display:block!important}.hbar .back{visibility:hidden!important}';   /* 画面の切り替え／見出しの「戻る」は、外側の固定ボタンに任せる。上下の安全領域は、外側（表示枠の位置）で扱う＝枠の中には、足さない */
+    st.textContent = '.nav{padding-bottom:0!important}.screen,#home.screen{padding-bottom:124px!important}.screen:not(#home){padding-top:2px!important}.hbar{height:44px!important;margin-bottom:4px!important}body.kbnav .screen{display:none!important}body.kbnav .screen.kb-on{display:block!important}.hbar .back{visibility:hidden!important}html,body{overscroll-behavior:none}';   /* 画面の切り替え／見出しの「戻る」は、外側の固定ボタンに任せる。上下の安全領域は、外側（表示枠の位置）で扱う＝枠の中には、足さない */
     d.head.appendChild(st);
+    noBounce(d);
     brushSync(d);
     try { d.defaultView.addEventListener('scroll', bksUpdate, { passive: true }); } catch (e) {}
     d.addEventListener('click', function (e) {
+      var op0 = e.target && e.target.closest ? e.target.closest('[data-open]') : null; if (op0) { e.preventDefault(); openOv(op0.getAttribute('data-open')); return; }
       var a = e.target && e.target.closest ? e.target.closest('a') : null; if (!a) return;
       var href = a.getAttribute('href') || '';
       if (a.getAttribute('data-og')) { e.preventDefault(); if (a.getAttribute('data-og') === 'add') ogOpen(a.getAttribute('data-date')); else ogView(a.getAttribute('data-id')); return; }
@@ -1439,7 +1591,7 @@ $('synow').onclick = function () { if (!SY.keys) { syMsg('鍵が、まだ入っ�
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') syncCheck(false); });
 window.addEventListener('online', function () { syncCheck(false); });
 window.addEventListener('resize', navMeasure);
-</script><div id="bver" style="position:fixed;right:6px;top:max(2px,calc(var(--sat,0px) - 12px));z-index:99;font:10px/1 -apple-system,sans-serif;color:rgba(255,226,122,.75);pointer-events:none">試験版 V51｜C＝ステータスバー標準</div><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
+</script><div id="bver" style="position:fixed;right:6px;top:max(2px,calc(var(--sat,0px) - 12px));z-index:99;font:10px/1 -apple-system,sans-serif;color:rgba(255,226,122,.75);pointer-events:none">試験版 V52｜C＝ステータスバー標準</div><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
 function inset(side){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding-'+side+':env(safe-area-inset-'+side+')';document.body.appendChild(d);var k='padding'+side.charAt(0).toUpperCase()+side.slice(1),v=parseFloat(getComputedStyle(d)[k])||0;d.parentNode.removeChild(d);return v}
 function unit(u){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;height:'+u;document.body.appendChild(d);var v=Math.round(d.getBoundingClientRect().height);d.parentNode.removeChild(d);return v}
 function mm(q){try{return matchMedia(q).matches?'○':'×'}catch(e){return '?'}}
