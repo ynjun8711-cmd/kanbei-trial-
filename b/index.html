@@ -139,6 +139,21 @@ header.hb .ttl{font-size:34px;letter-spacing:.06em}
 .nk{display:flex;gap:8px;font-size:14px;font-weight:700;line-height:1.5;margin-top:3px}.nk b{flex:0 0 66px;font-weight:900}.nk span{flex:1}.cf{display:inline-block;padding:0 8px;border-radius:999px;font-size:13px;font-weight:900;background:#bfe3ff;color:#0a3a80}.cf.lo{background:#ffe9a8;color:#5a3a00}.cf.no{background:#d5d9e6;color:#39405a}
 .tg{display:inline-block;margin:4px 6px 0 0;padding:0 8px;border-radius:8px;font-size:13px;font-weight:800;background:rgba(255,226,122,.18);color:#FFE27A}.drv{padding:14px 10px;border-radius:12px;background:#3a0a00;border:2px solid #ff8a5c;color:#ffd0c0;font-size:18px;font-weight:900;text-align:center}
 
+/* ===== V74：営業入力の共通デザイン化・コンパクト化（2026-11-30）：見出しは共通の金のゴシック20/900・金枠2。入力欄・選択ボタンは高さ48、登録ボタンは52。空のメッセージ欄の余白を無くす ===== */
+#iv h3{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif!important;font-size:20px!important;font-weight:900!important;color:#FFD84A!important;margin:10px 0 6px!important;padding:4px 10px!important;border:2px solid #F5C542!important;border-radius:16px!important;box-shadow:inset 0 0 0 2px rgba(2,14,24,.78),inset 0 0 0 3px rgba(255,228,150,.45),0 4px 10px rgba(0,0,0,.38)!important}
+#iv #kinds{margin-bottom:8px!important}
+#iv #kinds button{height:48px!important;min-height:48px!important;padding:6px 10px!important}
+#iv #fare{height:48px!important;min-height:48px!important;font-size:22px!important;padding-top:6px!important;padding-bottom:6px!important;margin-bottom:8px!important}
+#iv #reg{height:52px!important;min-height:52px!important;padding:6px 12px!important;font-size:18px!important;font-weight:800!important;gap:10px!important}
+#iv #reg .pic{width:30px!important;height:30px!important}
+#iv #msg{min-height:0!important;margin:2px 0!important}
+#iv #msg:empty{display:none!important}
+#iv #pudet{margin:6px 0 8px!important;padding:4px 12px!important}
+#iv #pudet summary{padding:6px 0!important}
+#iv .plate{padding:10px 12px!important;margin-bottom:8px!important}
+#iv .two{margin:6px 0!important}
+#iv .two button{height:48px!important;min-height:48px!important;font-size:14px!important;white-space:nowrap!important}
+#iv .note{padding:8px 10px!important;margin:4px 0!important;line-height:1.55!important}
 /* ===== v6：戦略分析官との一体化（試作）。html.hm＝戦略分析官を表示／html.im＝営業入力を表示（下部メニューは、戦略分析官のものを、そのまま、見せる）／どちらも無し＝従来の営業入力だけ ===== */
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sabu:calc(var(--sab) * .4);--vfix:0px}
 body>#hf{position:fixed;left:0;top:var(--sat);width:100%;height:calc(100% - var(--sat) - var(--sabu) + var(--vfix));border:0;background:#061552;z-index:0}
@@ -1613,7 +1628,7 @@ $('synow').onclick = function () { if (!SY.keys) { syMsg('鍵が、まだ入っ�
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') syncCheck(false); });
 window.addEventListener('online', function () { syncCheck(false); });
 window.addEventListener('resize', navMeasure);
-</script><div id="bver" style="position:fixed;left:0;right:0;top:var(--sat,0px);height:14px;padding-right:6px;box-sizing:border-box;text-align:right;background:#061552;z-index:99;font:11px/14px -apple-system,sans-serif;color:rgba(255,226,122,.9);pointer-events:none">試験版 V73｜B＝ステータスバー黒</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}html.im header.hb{height:50px!important;min-height:50px!important;box-sizing:border-box!important}html.im header.hb .ttl.bt{height:46px!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
+</script><div id="bver" style="position:fixed;left:0;right:0;top:var(--sat,0px);height:14px;padding-right:6px;box-sizing:border-box;text-align:right;background:#061552;z-index:99;font:11px/14px -apple-system,sans-serif;color:rgba(255,226,122,.9);pointer-events:none">試験版 V74｜B＝ステータスバー黒</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}html.im header.hb{height:50px!important;min-height:50px!important;box-sizing:border-box!important}html.im header.hb .ttl.bt{height:46px!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
 function inset(side){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding-'+side+':env(safe-area-inset-'+side+')';document.body.appendChild(d);var k='padding'+side.charAt(0).toUpperCase()+side.slice(1),v=parseFloat(getComputedStyle(d)[k])||0;d.parentNode.removeChild(d);return v}
 function unit(u){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;height:'+u;document.body.appendChild(d);var v=Math.round(d.getBoundingClientRect().height);d.parentNode.removeChild(d);return v}
 function mm(q){try{return matchMedia(q).matches?'○':'×'}catch(e){return '?'}}
