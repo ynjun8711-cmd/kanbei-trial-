@@ -588,6 +588,12 @@ function pHu(x) { return x >= 0 ? Math.floor(x + 0.5) : -Math.floor(-x + 0.5); }
 function pEx(v) { return pHu(v / TAX); }
 var SYPACE = null;
 (function () { try { var t = localStorage.getItem('kbpace'); if (t) { var j = JSON.parse(t); if (j && j.version === 1 && j.weekdays) SYPACE = j; } } catch (e) {} })();
+var SYGUNGI = null;
+(function () { try { var t = localStorage.getItem('kbgungi'); if (t) { var j = JSON.parse(t); if (j && j.version === 1 && j.coverage) SYGUNGI = j; } } catch (e) {} })();
+function gungiFromHtml(html) {          /* 軍議の記憶（Macが日報を取り込むたびに作り直す）を、同期の画面の中のコメントから取り出す。形が正しくなければ、前のまま */
+  var m = /<!--KBGUNGI:(\{[^<>]*?\})-->/.exec(html); if (!m) return;
+  try { var j = JSON.parse(m[1]); if (!j || j.version !== 1 || !j.coverage || !j.weekday) return; SYGUNGI = j; try { localStorage.setItem('kbgungi', m[1]); } catch (e) {} } catch (e) {}
+}
 function paceFromHtml(html) {            /* Macが作った画面（同期で届く）の中の、比較の履歴（コメントで運ぶ）を取り出す。日報を取り込むたびに、Macが作り直す＝基準が、自動で更新される。形が正しくなければ、前のまま */
   var m = /<!--KBPACE:(\{[^<>]*?\})-->/.exec(html); if (!m) return;
   try { var j = JSON.parse(m[1]); if (!j || j.version !== 1 || !j.weekdays) return; for (var w = 0; w < 7; w++) if (!Array.isArray(j.weekdays[String(w)])) return;
@@ -870,14 +876,22 @@ function renderNearby0() {
 }
 
 /* ===== 軍議：営業中に官兵衛へ相談（iPhone単独・ルール型・通信なし・課金なし）。答えは、この端末の営業記録・分析パック・目標だけから作る。無いデータは「データなし」と答え、推測しない。走行中は、答えない ===== */
-var GG_CHIPS = ['いまの戦況は？', '目標まで あといくら？', 'いまのクールは？', 'どこへ向かう？', '今日の件数は？', '休憩は？', '何ができる？'];
-var GG_INT = [['help', /使い方|ヘルプ|できる|何が|なにが|機能|help/], ['thanks', /ありがとう|助かる|感謝/], ['area', /どこ|エリア|向かう|行く|走る|近く|場所|待機|流す|流し/], ['rest', /休憩|休む|休み|やすむ|やすみ|きゅうけい/], ['count', /空転|迎車|手上げ|てあげ|回数|件数|何件|何回|go|無線|乗車/], ['goal', /目標|ノルマ|あと|残り|いくら|達成|必要|足りない|届く/], ['cool', /クール|時間帯|これから|次|見通し|狙い|1時間|一時間|ペース/], ['status', /戦況|状況|いま|今|調子|どう|同時刻|比べ|平均|曜日|勝って|負けて|遅れ/], ['hello', /こんにちは|こんばんは|おはよう|お疲れ|おつかれ|かんべえ|官兵衛/]];
+var GG_CHIPS = ['いまの戦況は？', '目標まで あといくら？', 'いまのクールは？', 'どこへ向かう？', '今日の件数は？', 'この曜日の傾向は？', '高単価はどこ？', 'GOと手上げの傾向は？', '根拠は？', '作戦の結果は？', '休憩は？', '何ができる？']
+var GG_INT = [['help', /使い方|ヘルプ|できる|何が|なにが|機能|help/], ['thanks', /ありがとう|助かる|感謝/], ['planres', /作戦.*(結果|検証|どうだった)|(結果|検証).*作戦|成功|失敗|うまくいっ/], ['past', /過去の相談|これまでの相談|相談履歴|さっきの/], ['basis', /根拠|対象期間|期間は|信頼度|元データ|出典|データの(件数|数)|何件分/], ['high', /高単価|高い料金|高額|大きい乗車|ロング|長距離/], ['kind', /(go|無線|迎車)と手上げ|手上げと(go|無線|迎車)|(go|無線|迎車|手上げ)の傾向|手上げの割合|go の割合/], ['km', /走行距離|実車率|キロ|km/], ['band', /時間帯別|時間帯の傾向|何時が|どの時間|時間帯ごと/], ['history', /過去|傾向|曜日別|これまで|平均的/], ['area', /どこ|エリア|向かう|行く|走る|近く|場所|待機|流す|流し|提案/], ['rest', /休憩|休む|休み|やすむ|やすみ|きゅうけい/], ['count', /空転|迎車|手上げ|てあげ|回数|件数|何件|何回|go|無線|乗車/], ['goal', /目標|ノルマ|あと|残り|いくら|達成|必要|足りない|届く/], ['cool', /クール|時間帯|これから|次|見通し|狙い|1時間|一時間|ペース/], ['status', /戦況|状況|いま|今|調子|どう|同時刻|比べ|平均|曜日|勝って|負けて|遅れ/], ['hello', /こんにちは|こんばんは|おはよう|お疲れ|おつかれ|かんべえ|官兵衛/]];
 function ggNorm(q) { return String(q || '').replace(/[Ａ-Ｚａ-ｚ０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[\s　？?！!。、，,．.]/g, '').toLowerCase(); }
 function ggIntent(q) { var n = ggNorm(q); if (!n) return 'empty'; for (var i = 0; i < GG_INT.length; i++) if (GG_INT[i][1].test(n)) return GG_INT[i][0]; return 'unknown'; }
-function ggHelp() { return ['聞けること：', '・「いまの戦況は？」同曜日・同時刻の平均との比較', '・「目標まで あといくら？」会社・個人の目標と、必要な1時間あたり', '・「いまのクールは？」クールごとの目標と実績', '・「どこへ向かう？」現在地に近い、過去の実績のある場所', '・「今日の件数は？」GO・手上げ・空転の件数', '・「休憩は？」休憩と働いた時間', '答えは、この端末の記録と分析パックだけから作ります。データが無いものは「データなし」と答え、推測しません。']; }
+function ggHelp() { return ['聞けること：', '・「いまの戦況は？」「目標まで あといくら？」「いまのクールは？」', '・「この曜日の傾向は？」過去の全日報から、曜日別の実績・走行距離・実車率', '・「時間帯別は？」「GOと手上げの傾向は？」「高単価はどこ？」', '・「どこへ向かう？」現在地に近い、過去の実績のある場所（根拠つきの候補）', '・「作戦：第2クールは○○で流す」と話すと記録し、あとで「作戦の結果は？」で、同曜日の同じ時間帯の平均と比べます', '・「根拠は？」対象期間・出番数・件数・除いた件数', '答えは、日報の確定した記録（分析パック）と、この端末の記録だけから作ります。未確定・読み取り不良の項目は使わず、データが無いものは「データなし」と答えます。'];}
 function ggReply(q, C) {
   /* 純粋な関数（画面に触れない）：C＝{R:戦況, G:目標計算, live:今日の入力, N:近くの実績, LOC:現在地, moving:走行中, hasPack, nowS, cfg:{start,end}}。戻り値＝{tag, lines[]} */
   var it = ggIntent(q), L = [], tag = '';
+  var pm = /^\s*(作戦|メモ)[:：、,\s]+(.+)$/.exec(String(q || ''));
+  if (pm && !C.moving) {                                                    /* 作戦の記録：「作戦：第2クールは○○で流す 90分」 */
+    if (!C.R || C.nowM === null || C.nowM === undefined) return { tag: '作戦', lines: ['いまの累計を計算できないため、作戦を記録できませんでした。'] };
+    var dm = /(\d+)\s*(時間|分)/.exec(pm[2]), dur = dm ? (dm[2] === '時間' ? +dm[1] * 60 : +dm[1]) : 60; if (!(dur >= 10 && dur <= 480)) dur = 60;
+    var t0 = C.nowM, hh = function (m) { m = m % 1440; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); };
+    return { tag: '作戦', save: { id: C.nowS + '#' + t0, day: C.day, t0: t0, dur: dur, text: pm[2].replace(/\s*\d+\s*(時間|分)\s*$/, '').slice(0, 80), base: C.R.todayEx },
+             lines: ['作戦を記録しました：「' + pm[2].replace(/\s*\d+\s*(時間|分)\s*$/, '').slice(0, 80) + '」', hh(t0) + 'から' + dur + '分間（' + hh(t0 + dur) + 'まで）。開始時点の累計は' + yen(C.R.todayEx) + '円（税抜）です。', '終わったら「作戦の結果は？」と聞いてください。同じ曜日・同じ時間帯の過去の平均と、比べます。'] };
+  }
   if (it === 'empty') return { tag: '軍議', lines: ['ご用件をどうぞ。例：「いまの戦況は？」'] };
   if (it === 'help') return { tag: '使いかた', lines: ggHelp() };
   if (it === 'thanks') return { tag: '軍議', lines: ['お役に立てて何よりです。安全運転で。'] };
@@ -940,17 +954,107 @@ function ggReply(q, C) {
       var f = function (k, c) { return !c || c.n === 0 ? k + ' 実績なし' : (c.conf === '参考外' ? k + ' データ不足（' + c.n + '件）' : k + ' ' + c.n + '件・平均' + (c.avg === null ? '—' : yen(c.avg) + '円')); };
       L.push(x.name + (x.level === 'ward' ? '（区全体）' : '') + '：' + x.km + 'km。' + f('GO', x.go) + '、' + f('手上げ', x.teage) + '。');
     });
-    L.push('過去の実績にもとづく目安です。乗車は保証できません（空車で待った時間などは日報から分かりません）。');
+    var okI = N.items.filter(function (x) { return x.go && (x.go.conf === '高' || x.go.conf === '中'); });
+    if (okI.length) { var mostI = okI.slice().sort(function (a, b) { return (b.go.n + (b.teage ? b.teage.n : 0)) - (a.go.n + (a.teage ? a.teage.n : 0)); })[0], nearI = okI[0];
+      L.push('提案（候補・根拠つき）：いちばん近い実績のある場所は' + nearI.name + '（' + nearI.km + 'km・GO' + nearI.go.n + '件・' + nearI.go.days + '日）。この時間帯の実績が最も多い場所は' + mostI.name + '（GO' + mostI.go.n + '件・' + mostI.go.days + '日・平均' + (mostI.go.avg === null ? '—' : yen(mostI.go.avg) + '円') + '・信頼度' + mostI.go.conf + '）。'); }
+    else L.push('提案できる場所は、ありません（信頼度が中以上の実績が、近くに無いため）。');
+    L.push('過去の実績にもとづく目安です。過去の記録での検証でも、どの選び方でも、次の乗車地を高い確率で当てることはできませんでした。乗車は保証できません（空車で待った時間などは日報から分かりません）。');
     return { tag: tag, lines: L };
+  }
+  var M = C.M, noMem = { tag: '過去の記録', lines: ['過去の日報の記録（分析パック）が、この端末にありません。設定の「管理」で分析パックを取り込むか、同期の更新をお待ちください。データが無いものは、答えません。'] };
+  var WDJ = '日月火水木金土', wdn = dtParse(C.nowS) ? WDJ.charAt(dtParse(C.nowS).getDay()) : '', bn = ggBandNow(C.nowS);
+  var bas = function () { var cv = M.coverage; return '（根拠：' + cv.first + '〜' + cv.last + '・' + cv.shifts + '出番／乗車ごとの分析は' + cv.days_row_level + '日・' + cv.rides_used + '件）'; };
+  if (it === 'basis') {
+    if (!M) return noMem; var cv = M.coverage, ex = []; for (var k in cv.excluded) ex.push('・' + k + '：' + cv.excluded[k]);
+    L.push('対象期間：' + cv.first + '〜' + cv.last + '（出番 ' + cv.shifts + '）。この記憶の作成：' + String(M.created_at).replace('T', ' ') + '（' + (C.mSrc || '分析パック') + '）。');
+    L.push('乗車ごとの分析に使えた日：' + cv.days_row_level + '日、乗車' + cv.rides_used + '件（乗車時刻つき' + cv.rides_timed + '件）。');
+    L.push(ex.length ? '集計から除いたもの（推測で補っていません）：' : '除いたものはありません。'); ex.forEach(function (x) { L.push(x); });
+    if (C.R) L.push('同時刻比較に使える同曜日の出番：' + C.R.nUsed + '出番' + (C.R.refOnly ? '（参考）' : '') + '。');
+    return { tag: '根拠', lines: L };
+  }
+  if (it === 'history' || it === 'km') {
+    if (!M) return noMem; var w = M.weekday[wdn];
+    if (!w || !w.shifts) return { tag: '傾向', lines: [wdn + '曜の記録は、まだありません（データなし）。'] };
+    L.push(wdn + '曜：' + w.shifts + '出番（' + w.first + '〜' + w.last + '）。');
+    if (it === 'history') {
+      L.push(w.avg_net === null ? '1出番の税抜営収は、確定値がなく、データなしです。' : '1出番の税抜営収は平均' + yen(w.avg_net) + '円（確定値のある' + w.net_n + '出番）。会社目標（' + yen(COMPANY_J) + '円）以上は' + w.ge_company + '／' + w.net_n + '回、個人目標（' + yen(PERSONAL_J) + '円）以上は' + w.ge_personal + '／' + w.net_n + '回。');
+      var rk = []; for (var d in M.weekday) { var x = M.weekday[d]; if (x.net_n >= 3 && x.avg_net !== null) rk.push([d, x.avg_net, x.net_n]); } rk.sort(function (a, b) { return b[1] - a[1]; });
+      if (rk.length >= 2) L.push('平均が高い曜日（3出番以上）：' + rk.slice(0, 3).map(function (r) { return r[0] + '曜 ' + yen(r[1]) + '円（' + r[2] + '出番）'; }).join('、') + '。');
+    }
+    L.push((w.avg_rides === null ? '乗車回数はデータなし' : '乗車回数は平均' + w.avg_rides + '回') + '、' + (w.avg_km === null ? '走行距離はデータなし' : '走行距離は平均' + w.avg_km + 'km（' + w.km_n + '出番）') + '、' + (w.avg_occupancy === null ? '実車率はデータなし' : '実車率は平均' + Math.round(w.avg_occupancy * 1000) / 10 + '％') + '。');
+    if (w.shifts < 3) L.push('出番が少ないため、参考です。');
+    L.push(bas()); return { tag: it === 'km' ? '走行距離・実車率' : '傾向', lines: L };
+  }
+  if (it === 'band' || it === 'kind') {
+    if (!M) return noMem; var BN = ['7〜10時', '10〜16時', '16〜19時', '19〜22時', '22〜2時'], agg = function (w) { var o = {}; BN.forEach(function (b) { o[b] = { go: { n: 0, f: 0, fs: 0 }, te: { n: 0, f: 0, fs: 0 } }; });
+      var src = w ? (M.kind.by_weekday_band[w] ? [M.kind.by_weekday_band[w]] : []) : Object.keys(M.kind.by_weekday_band).map(function (k) { return M.kind.by_weekday_band[k]; });
+      src.forEach(function (bands) { for (var b in bands) { if (!o[b]) continue; [['go', 'go'], ['te', 'teage']].forEach(function (kk) { var c = bands[b][kk[1]]; o[b][kk[0]].n += c.n; if (c.avg !== null) { o[b][kk[0]].f += c.avg * c.fare_n; o[b][kk[0]].fs += c.fare_n; } }); } }); return o; };
+    var cur = agg(wdn), all = agg(null), fmt = function (c) { return c.fs ? yen(Math.round(c.f / c.fs)) + '円' : '単価データなし'; };
+    var tot = function (o, k) { var n = 0; BN.forEach(function (b) { n += o[b][k].n; }); return n; };
+    if (it === 'kind') {
+      var gn = tot(all, 'go'), tn = tot(all, 'te'); if (gn + tn === 0) return { tag: 'GOと手上げ', lines: ['GO無線・手上げの記録が、まだありません（データなし）。'] };
+      L.push('全期間：GO無線 ' + gn + '件・手上げ ' + tn + '件（GO無線 ' + Math.round(gn / (gn + tn) * 1000) / 10 + '％）。');
+      var g2 = tot(cur, 'go'), t2 = tot(cur, 'te'); if (g2 + t2) L.push(wdn + '曜：GO無線 ' + g2 + '件・手上げ ' + t2 + '件（' + Math.round(g2 / (g2 + t2) * 1000) / 10 + '％がGO無線）。');
+      if (bn && cur[bn] && (cur[bn].go.n + cur[bn].te.n)) L.push('いまの時間帯（' + bn + '）の' + wdn + '曜：GO ' + cur[bn].go.n + '件（平均' + fmt(cur[bn].go) + '）・手上げ ' + cur[bn].te.n + '件（平均' + fmt(cur[bn].te) + '）。');
+      L.push('区分は、日報の迎欄（4＝GO無線、空欄＝手上げ）。空転は除いています。' + bas()); return { tag: 'GOと手上げ', lines: L };
+    }
+    L.push('時間帯別（乗車時刻で分類・空転を除く）：'); var anyCur = tot(cur, 'go') + tot(cur, 'te') > 0, srcO = anyCur ? cur : all;
+    L.push(anyCur ? wdn + '曜の実績' : wdn + '曜の記録が無いため、全曜日の実績');
+    BN.forEach(function (b) { var c = srcO[b], n = c.go.n + c.te.n; L.push((b === bn ? '▶' : '') + b + '：' + n + '件（GO ' + c.go.n + '・手上げ ' + c.te.n + '）' + (n < 3 ? '＝参考外' : '・GO平均' + fmt(c.go))); });
+    L.push(bas()); return { tag: '時間帯別', lines: L };
+  }
+  if (it === 'high') {
+    if (!M) return noMem; var H = M.high_fare; if (!H || !H.of_rides) return { tag: '高単価', lines: ['料金が確かな乗車が、まだありません（データなし）。'] };
+    L.push('高単価（' + yen(H.threshold_yen) + '円以上）の乗車：' + H.n + '件（料金が確かな' + H.of_rides + '件中）。');
+    var hb = []; for (var b in H.by_band) hb.push([b, H.by_band[b]]); hb.sort(function (a, c) { return c[1].n - a[1].n; });
+    if (hb.length) L.push('時間帯別（乗車時刻）：' + hb.map(function (x) { return x[0] + ' ' + x[1].n + '件' + (x[1].avg !== null ? '（平均' + yen(x[1].avg) + '円）' : ''); }).join('、') + '。');
+    if (H.by_town && H.by_town.length) L.push('乗車した町（件数の多い順）：' + H.by_town.slice(0, 5).map(function (t) { return t.name + ' ' + t.n + '件・' + t.days + '日'; }).join('、') + '。');
+    L.push('町は乗車地です。件数が少ない町は参考で、需要の予測ではありません。' + bas()); return { tag: '高単価', lines: L };
+  }
+  if (it === 'planres') {
+    var pe = C.planEval || []; if (!pe.length) return { tag: '作戦', lines: ['記録した作戦が、ありません。「作戦：第2クールは○○で流す」のように話すと、記録します。'] };
+    pe.slice(-3).forEach(function (r) {
+      var hh2 = function (m) { m = m % 1440; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); }, head = '「' + r.text + '」（' + r.day + ' ' + hh2(r.t0) + '〜' + hh2(r.t1) + '）：';
+      if (r.status === 'wait') L.push(head + 'まだ時間内です。ここまでの増加は' + yen(r.gained) + '円（税抜）。');
+      else if (r.expected === null) L.push(head + '期間中の増加は' + yen(r.gained) + '円（税抜）。比べられる同曜日の過去の出番が無いため、成否は「データなし」です。');
+      else L.push(head + '期間中の増加は' + yen(r.gained) + '円（税抜）。同じ曜日・同じ時間帯の平均（' + r.n + '出番）は' + yen(r.expected) + '円で、差は' + sg(r.gained - r.expected) + '。' + (r.gained >= r.expected ? '平均以上でした。' : '平均を下回りました。'));
+    });
+    L.push('作戦の効果とは断定できません（天候・需要・時間帯の違いがあります）。同じ時間帯の平均との比較の目安です。'); return { tag: '作戦の検証', lines: L };
+  }
+  if (it === 'past') {
+    var lg = (C.log || []).slice(-5); if (!lg.length) return { tag: '過去の相談', lines: ['この端末に残っている相談は、まだありません。'] };
+    lg.forEach(function (x) { L.push(x.t + '　' + x.q + '（' + x.tag + '）'); }); L.push('残るのは、質問の文と分類だけです（この端末の中だけ・最大100件）。'); return { tag: '過去の相談', lines: L };
   }
   return { tag: '軍議', lines: ['「' + String(q).slice(0, 20) + '」は、まだ分かりません。次のように聞いてください：', GG_CHIPS.join('／')] };
 }
+var COMPANY_J = 70000, PERSONAL_J = 84000;
+function ggBandNow(nowS) { return typeof bandName === 'function' ? bandName(nowS) : ''; }
+function ggMem() {                                                    /* 長期記憶：同期で届いたもの（新しい方）を優先。無ければ、取り込んだ分析パック。どちらも無ければ null（推測しない） */
+  var a = SYGUNGI, b = PACK && PACK.gungi && PACK.gungi.version === 1 ? PACK.gungi : null;
+  if (a && b) return String(a.created_at) >= String(b.created_at) ? { m: a, src: '同期' } : { m: b, src: '分析パック' };
+  return a ? { m: a, src: '同期' } : (b ? { m: b, src: '分析パック' } : { m: null, src: '' });
+}
+function ggMemLoad() { try { var j = JSON.parse(lsGet('kbt_ggmem') || '{}'); return { log: Array.isArray(j.log) ? j.log : [], plans: Array.isArray(j.plans) ? j.plans : [] }; } catch (e) { return { log: [], plans: [] }; } }
+function ggMemSave(m) { try { m.log = m.log.slice(-100); m.plans = m.plans.slice(-30); lsSet('kbt_ggmem', JSON.stringify(m)); } catch (e) {} }
+function ggPlanEval(pl) {
+  /* 作戦の検証：作戦の時間帯（開始〜開始＋分）の税抜営収の増加を、同じ曜日・同じ時間帯の過去の平均（比較に使える出番だけ）と比べる。比べられなければ expected＝null（成否は、データなし） */
+  var out = { text: pl.text, day: pl.day, t0: pl.t0, t1: pl.t0 + pl.dur, status: 'done', gained: 0, expected: null, n: 0 };
+  try {
+    var es = entries(pl.day).filter(function (e) { return !e.deleted; }), lr = []; es.forEach(function (e) { var m = bizMin(e.at); if (m !== null) lr.push(e.kind === 'idle' ? [m, e.fare, 1] : [m, e.fare]); });
+    var nowM = pl.day === today() ? bizMin(nowStr()) : 1e9, upto = Math.min(out.t1, nowM); if (nowM < out.t1) out.status = 'wait';
+    out.gained = paceCum(lr, upto) - paceCum(lr, pl.t0);
+    var P = paceData(), d0 = dtParse(pl.day + ' 00:00'), wi = d0 ? (d0.getDay() + 6) % 7 : -1, list = (P && P.weekdays && P.weekdays[String(wi)]) || [], used = list.filter(function (h) { return h[0] !== pl.day; });
+    if (used.length) { var sum = 0; used.forEach(function (h) { sum += paceCum(h[2], out.t1) - paceCum(h[2], pl.t0); }); out.expected = pHu(sum / used.length); out.n = used.length; }
+  } catch (e) {}
+  return out;
+}
 function ggContext() {
-  var C = { R: null, G: null, live: [], N: null, LOC: LOC, moving: false, hasPack: !!PACK, nowS: nowStr(), cfg: GCFG };
+  var C = { R: null, G: null, live: [], N: null, LOC: LOC, moving: false, hasPack: !!PACK, nowS: nowStr(), cfg: GCFG, M: null, mSrc: '', log: [], planEval: [], day: today(), nowM: null };
   try { C.R = paceCurrent(); } catch (e) {}
   try { C.live = entries(today()).filter(function (e) { return !e.deleted; }); C.G = goalCalc(C.live, C.nowS, GCFG, BRK, goalTargets(), true); } catch (e) {}
   try { C.moving = isMoving(LOC, LOCPREV); } catch (e) {}
   try { C.N = nearbyCalc(LOC, C.nowS, PACK, C.G); } catch (e) {}
+  try { C.nowM = bizMin(C.nowS); var mm = ggMem(); C.M = mm.m; C.mSrc = mm.src; var st = ggMemLoad(); C.log = st.log; C.planEval = st.plans.map(ggPlanEval); } catch (e) {}
   return C;
 }
 function ggSpeak(text) {
@@ -963,7 +1067,8 @@ function ggSpeak(text) {
 }
 function ggAsk(q) {
   q = String(q || '').trim(); var log = $('gglog'); if (!log) return;
-  var r = ggReply(q, ggContext());
+  var C0 = ggContext(), r = ggReply(q, C0);
+  try { var st = ggMemLoad(); if (r.save) st.plans.push(r.save); if (q) st.log.push({ t: C0.nowS, q: q.slice(0, 60), tag: r.tag }); ggMemSave(st); } catch (e) {}      /* 質問の文と分類だけ、この端末に残す（答えは残さない・外には出さない） */
   var qd = document.createElement('div'); qd.className = 'ggq'; qd.textContent = q || '（入力なし）';
   var ad = document.createElement('div'); ad.className = 'gga'; var t = document.createElement('span'); t.className = 'gt'; t.textContent = '官兵衛・' + r.tag; ad.appendChild(t);
   r.lines.forEach(function (l) { var p = document.createElement('p'); p.textContent = l; ad.appendChild(p); });
@@ -1654,7 +1759,7 @@ SY.log = [];
 function slog(t) { SY.log.push(nowStr().slice(-5) + ' ' + t); if (SY.log.length > 30) SY.log.shift(); }
 function homeShow(html) {
   /* 戦略分析官の画面を、表示枠に入れる。戻り値：表示を始められたか（検査に通らなければ false） */
-  try { paceFromHtml(html); renderGoal(); } catch (e) {}
+  try { paceFromHtml(html); gungiFromHtml(html); renderGoal(); } catch (e) {}
   if (!htmlSafe(html)) { slog('表示しない：内容の検査に通らない'); syMsg('表示できない内容のため、表示しませんでした', true); return false; }
   html = html.replace(/<head[^>]*>/i, function (m) { return m + CSP_META; });
   var f = $('hf');
@@ -1769,7 +1874,7 @@ $('synow').onclick = function () { if (!SY.keys) { syMsg('鍵が、まだ入っ�
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') syncCheck(false); });
 window.addEventListener('online', function () { syncCheck(false); });
 window.addEventListener('resize', navMeasure);
-</script><div id="bver" style="position:fixed;left:0;right:0;top:var(--sat,0px);height:14px;padding-right:6px;box-sizing:border-box;text-align:right;background:#061552;z-index:99;font:11px/14px -apple-system,sans-serif;color:rgba(255,226,122,.9);pointer-events:none">試験版 V83｜B＝ステータスバー黒</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
+</script><div id="bver" style="position:fixed;left:0;right:0;top:var(--sat,0px);height:14px;padding-right:6px;box-sizing:border-box;text-align:right;background:#061552;z-index:99;font:11px/14px -apple-system,sans-serif;color:rgba(255,226,122,.9);pointer-events:none">試験版 V84｜B＝ステータスバー黒</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
 function inset(side){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding-'+side+':env(safe-area-inset-'+side+')';document.body.appendChild(d);var k='padding'+side.charAt(0).toUpperCase()+side.slice(1),v=parseFloat(getComputedStyle(d)[k])||0;d.parentNode.removeChild(d);return v}
 function unit(u){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;height:'+u;document.body.appendChild(d);var v=Math.round(d.getBoundingClientRect().height);d.parentNode.removeChild(d);return v}
 function mm(q){try{return matchMedia(q).matches?'○':'×'}catch(e){return '?'}}
