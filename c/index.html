@@ -333,7 +333,8 @@ html.im body header.hb .ibk{position:absolute!important;left:8px!important;top:5
 <div class="note" id="ggnote">停車中にお使いください。この端末の営業記録・分析パック・目標だけで答えます（通信なし・課金なし）。声で聞くときは、キーボードの🎤（音声入力）を使ってください。</div>
 <div class="ggchips" id="ggchips"></div>
 <div class="gglog" id="gglog" aria-live="polite"></div>
-<div class="ggtools"><button type="button" id="ggvoice">🎤 会話モード</button><button type="button" id="ggphoto">📷 写真を添付</button><button type="button" id="ggexp">記録を書き出す</button><button type="button" id="ggai">AI連携の送信内容を確認</button></div><input id="ggphotof" type="file" accept="image/*" hidden>
+<div class="ggtools"><button type="button" id="ggvoice">🎤 会話モード</button><button type="button" id="ggphoto">📷 写真を添付</button><button type="button" id="ggexp">記録を書き出す</button><button type="button" id="ggai">AI連携の送信内容を確認</button><button type="button" id="ggchat">ChatGPTに相談する文をコピー</button></div>
+<details id="ggsavebox" class="note"><summary>ChatGPTの回答を、官兵衛に保存する</summary><textarea id="ggsaveans" rows="5" placeholder="ChatGPTの回答を、ここに貼り付け（長押し→ペースト）" style="width:100%;font-size:16px;margin:6px 0"></textarea><button type="button" id="ggsave" style="min-height:44px;padding:6px 14px;border-radius:12px;border:1.5px solid #F5C542;background:#0a2a86;color:#FFE27A;font-size:15px;font-weight:800">この回答を保存</button></details><input id="ggphotof" type="file" accept="image/*" hidden>
 <div class="note" id="ggstate" aria-live="polite"></div>
 <label class="ggspk"><input type="checkbox" id="ggspk"> 答えを読み上げる（端末の読み上げ機能）</label><form class="ggform" id="ggform" autocomplete="off"><input id="ggq" type="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" placeholder="例：いまの戦況は？" aria-label="軍議への質問"><button id="ggsend" type="submit">相談</button></form>
 <div class="foot" aria-hidden="true"></div></div>
@@ -1225,6 +1226,39 @@ function ggTxt(t, tag) { var p = document.createElement(tag || 'p'); p.textConte
     }; go();
   };
 })();
+
+/* ===== ChatGPT（Plus）との手作業の連携：公式に認められた、追加課金のない方法だけ。官兵衛は、何も自動では送らない。
+   ①「相談する文をコピー」：質問＋集計（住所・1件ごとの記録・位置・写真は、入らない）を、文章にして、クリップボードへ。ヤナさんが、ChatGPTアプリに貼り付けた時だけ、ChatGPTに渡る。
+   ②「回答を保存」：ChatGPTの回答を貼り付けて、官兵衛の長期記憶に残す（検索できる）。 ===== */
+var GGCHAT = { q: '', t: '' };
+function ggPromptText(p) {
+  var L = ['あなたは、タクシー営業の相談役「官兵衛」です。以下は、私（運転手）の営業の集計です。住所や1件ごとの記録は含みません。この数字だけを根拠に、質問に答えてください。数字にないことは「分からない」と答え、数字を作らないでください。', '', '■質問', p.question || '（ここに質問を書く）', ''];
+  var n = p.now || {}; L.push('■いま：' + (n.weekday || '') + '曜 ' + (n.time || ''));
+  if (p.today) L.push('本日の累計（税抜営収・空転を除く）：' + yen(p.today.net_yen) + '円／同じ曜日の同時刻の平均：' + (p.today.same_time_avg_yen === null || p.today.same_time_avg_yen === undefined ? 'データなし' : yen(p.today.same_time_avg_yen) + '円（' + p.today.n_peers + '出番）') + '／差：' + (p.today.diff_yen === null || p.today.diff_yen === undefined ? '—' : sg(p.today.diff_yen)) + '／目標：会社 ' + yen(p.today.goals.company) + '円・個人 ' + yen(p.today.goals.personal) + '円（1出番）');
+  var M = p.memory; if (M) {
+    var cv = M.coverage; L.push('', '■過去の記録：' + cv.first + '〜' + cv.last + '・' + cv.shifts + '出番（乗車ごとの分析は' + cv.days_row_level + '日・' + cv.rides_used + '件。未確定・読み取り不良は除外済み）');
+    var w = M.weekday && M.weekday[n.weekday]; if (w && w.shifts) L.push(n.weekday + '曜：' + w.shifts + '出番、1出番の税抜営収の平均 ' + (w.avg_net === null ? 'データなし' : yen(w.avg_net) + '円') + '、会社目標以上 ' + w.ge_company + '/' + w.net_n + '回、個人目標以上 ' + w.ge_personal + '/' + w.net_n + '回、乗車回数の平均 ' + (w.avg_rides === null ? '—' : w.avg_rides) + '、走行距離の平均 ' + (w.avg_km === null ? '—' : w.avg_km) + 'km、実車率 ' + (w.avg_occupancy === null ? '—' : Math.round(w.avg_occupancy * 1000) / 10 + '％'));
+    var H = M.high_fare; if (H && H.of_rides) L.push('高単価（' + yen(H.threshold_yen) + '円以上）の乗車：' + H.n + '件／' + H.of_rides + '件。時間帯別：' + Object.keys(H.by_band || {}).map(function (b) { return b + ' ' + H.by_band[b].n + '件'; }).join('、'));
+  }
+  var pl = p.plans || []; if (pl.length) L.push('', '■過去の作戦の成績（同曜日・同時間帯の平均との比較）：' + pl.length + '件中' + pl.filter(function (x) { return x.ok; }).length + '件が平均以上');
+  L.push('', '■答え方：5行以内で。最後に「根拠」を1行で（どの数字を使ったか）。乗車や売上を保証する言い方はしない。');
+  return L.join('\n');
+}
+(function () {
+  var st = function (t) { var e = $('ggstate'); if (e) e.textContent = t; };
+  $('ggchat').onclick = function () {
+    var q = ($('ggq').value || '').trim(), C = ggContext(), text = ggPromptText(ggAiPayload(q, C));
+    GGCHAT = { q: q || '（ChatGPTへの相談）', t: C.nowS };
+    var done = function (ok) { st(ok ? 'ChatGPT用の相談文をコピーしました（' + text.length + '文字）。ChatGPTアプリに貼り付けてください。貼り付けるまで、何も送られていません' : 'コピーできませんでした。下の文を、長押しでコピーしてください'); if (!ok) ggAddBubble('gga', [ggTxt(text)]); };
+    try { navigator.clipboard.writeText(text).then(function () { done(true); }, function () { try { if (navigator.share) { navigator.share({ text: text }).then(function () { done(true); }, function () { done(false); }); } else done(false); } catch (e) { done(false); } }); } catch (e) { done(false); }
+    ggAddBubble('gga', [Object.assign(ggTxt('官兵衛・ChatGPT用の相談文', 'span'), { className: 'gt' }), ggTxt('入る：質問・今日の累計と同時刻平均・集計（曜日別・高単価の時間帯）・作戦の成績の件数。入らない：住所・1件ごとの乗車・位置・写真・お名前。')]);
+  };
+  $('ggsave').onclick = function () {
+    var t = ($('ggsaveans').value || '').trim(); if (!t) { st('回答を貼り付けてから、保存してください'); return; }
+    var now = nowStr(), msg = { id: now + ':' + ('0' + new Date().getSeconds()).slice(-2) + '#c' + (GGSEQ++), t: now, day: today(), wd: (dtParse(now) ? '日月火水木金土'.charAt(dtParse(now).getDay()) : ''), band: ggBandNow(now), q: GGCHAT.q || '（ChatGPTへの相談）', tag: 'ChatGPT', a: t.split(/\r?\n/).filter(function (x) { return x.trim(); }).slice(0, 60).map(function (x) { return x.slice(0, 400); }) };
+    ggPut('msgs', msg, function (ok) { st(ok ? 'ChatGPTの回答を、官兵衛に保存しました（この端末の中だけ・検索できます）' : '保存できませんでした'); if (ok) { GGRECENT.push({ t: msg.t, q: msg.q, tag: 'ChatGPT' }); $('ggsaveans').value = ''; } });
+  };
+})();
 (function () {
   var box = $('ggchips'); if (!box) return;
   GG_CHIPS.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.textContent = c.replace(/？$/, ''); b.onclick = function () { ggAsk(c); }; box.appendChild(b); });
@@ -2023,7 +2057,7 @@ $('synow').onclick = function () { if (!SY.keys) { syMsg('鍵が、まだ入っ�
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') syncCheck(false); });
 window.addEventListener('online', function () { syncCheck(false); });
 window.addEventListener('resize', navMeasure);
-</script><div id="bver" style="position:fixed;left:0;right:0;top:var(--sat,0px);height:14px;padding-right:6px;box-sizing:border-box;text-align:right;background:#061552;z-index:99;font:11px/14px -apple-system,sans-serif;color:rgba(255,226,122,.9);pointer-events:none">試験版 V85｜C＝ステータスバー標準</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
+</script><div id="bver" style="position:fixed;left:0;right:0;top:var(--sat,0px);height:14px;padding-right:6px;box-sizing:border-box;text-align:right;background:#061552;z-index:99;font:11px/14px -apple-system,sans-serif;color:rgba(255,226,122,.9);pointer-events:none">試験版 V86｜C＝ステータスバー標準</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
 function inset(side){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding-'+side+':env(safe-area-inset-'+side+')';document.body.appendChild(d);var k='padding'+side.charAt(0).toUpperCase()+side.slice(1),v=parseFloat(getComputedStyle(d)[k])||0;d.parentNode.removeChild(d);return v}
 function unit(u){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;height:'+u;document.body.appendChild(d);var v=Math.round(d.getBoundingClientRect().height);d.parentNode.removeChild(d);return v}
 function mm(q){try{return matchMedia(q).matches?'○':'×'}catch(e){return '?'}}
