@@ -887,11 +887,11 @@ function renderNearby0() {
 }
 
 /* ===== 軍議：営業中に官兵衛へ相談（iPhone単独・ルール型・通信なし・課金なし）。答えは、この端末の営業記録・分析パック・目標だけから作る。無いデータは「データなし」と答え、推測しない。走行中は、答えない ===== */
-var GG_CHIPS = ['いまの戦況は？', '目標まで あといくら？', 'いまのクールは？', 'どこへ向かう？', '今日の件数は？', 'この曜日の傾向は？', '高単価はどこ？', 'GOと手上げの傾向は？', '根拠は？', '作戦の結果は？', '休憩は？', '何ができる？']
-var GG_INT = [['help', /使い方|ヘルプ|できる|何が|なにが|機能|help/], ['thanks', /ありがとう|助かる|感謝/], ['propose', /作戦.*(提案|案|おすすめ|どう)|(提案|おすすめ).*作戦|次の作戦|どう(動|戦|攻)|何をすべき|どうすれば/], ['planres', /作戦.*(結果|検証|どうだった)|(結果|検証).*作戦|成功|失敗|うまくいっ/], ['past', /過去の相談|これまでの相談|相談履歴|さっきの/], ['search', /検索|探して|さがして|前に.*(話|相談|聞)|いつ.*(話|相談)|について(の)?(相談|話)/], ['basis', /根拠|対象期間|期間は|信頼度|元データ|出典|データの(件数|数)|何件分/], ['high', /高単価|高い料金|高額|大きい乗車|ロング|長距離/], ['kind', /(go|無線|迎車)と手上げ|手上げと(go|無線|迎車)|(go|無線|迎車|手上げ)の傾向|手上げの割合|go の割合/], ['km', /走行距離|実車率|キロ|km/], ['band', /時間帯別|時間帯の傾向|何時が|どの時間|時間帯ごと/], ['history', /過去|傾向|曜日別|これまで|平均的/], ['area', /どこ|エリア|向かう|行く|走る|近く|場所|待機|流す|流し|提案/], ['rest', /休憩|休む|休み|やすむ|やすみ|きゅうけい/], ['count', /空転|迎車|手上げ|てあげ|回数|件数|何件|何回|go|無線|乗車/], ['goal', /目標|ノルマ|あと|残り|いくら|達成|必要|足りない|届く/], ['cool', /クール|時間帯|これから|次|見通し|狙い|1時間|一時間|ペース/], ['status', /戦況|状況|いま|今|調子|どう|同時刻|比べ|平均|曜日|勝って|負けて|遅れ/], ['hello', /こんにちは|こんばんは|おはよう|お疲れ|おつかれ|かんべえ|官兵衛/]];
+var GG_CHIPS = ['いまの戦況は？', '目標まで あといくら？', 'いまのクールは？', 'どこへ向かう？', '今日の件数は？', 'この曜日の傾向は？', '高単価はどこ？', 'GOと手上げの傾向は？', '時間帯別の売上は？', '町別の傾向は？', '根拠は？', '作戦の結果は？', '休憩は？', '何ができる？']
+var GG_INT = [['help', /使い方|ヘルプ|できる|何が|なにが|機能|help/], ['thanks', /ありがとう|助かる|感謝/], ['propose', /作戦.*(提案|案|おすすめ|どう)|(提案|おすすめ).*作戦|次の作戦|どう(動|戦|攻)|何をすべき|どうすれば/], ['planres', /作戦.*(結果|検証|どうだった)|(結果|検証).*作戦|成功|失敗|うまくいっ/], ['past', /過去の相談|これまでの相談|相談履歴|さっきの/], ['search', /検索|探して|さがして|前に.*(話|相談|聞)|いつ.*(話|相談)|について(の)?(相談|話)/], ['basis', /根拠|対象期間|期間は|信頼度|元データ|出典|データの(件数|数)|何件分/], ['high', /高単価|高い料金|高額|大きい乗車|ロング|長距離/], ['towntrend', /町別|エリア別|地域別|どの町|どの区|場所別/], ['kind', /(go|無線|迎車)と手上げ|手上げと(go|無線|迎車)|(go|無線|迎車|手上げ)の傾向|手上げの割合|go の割合/], ['km', /走行距離|実車率|キロ|km/], ['bandval', /1時間あたり|一時間あたり|時間単価|稼ぎやすい|時間帯別の(売上|単価)/], ['band', /時間帯別|時間帯の傾向|何時が|どの時間|時間帯ごと/], ['history', /過去|傾向|曜日別|これまで|平均的/], ['area', /どこ|エリア|向かう|行く|走る|近く|場所|待機|流す|流し|提案/], ['rest', /休憩|休む|休み|やすむ|やすみ|きゅうけい/], ['count', /空転|迎車|手上げ|てあげ|回数|件数|何件|何回|go|無線|乗車/], ['goal', /目標|ノルマ|あと|残り|いくら|達成|必要|足りない|届く/], ['cool', /クール|時間帯|これから|次|見通し|狙い|1時間|一時間|ペース/], ['status', /戦況|状況|いま|今|調子|どう|同時刻|比べ|平均|曜日|勝って|負けて|遅れ/], ['hello', /こんにちは|こんばんは|おはよう|お疲れ|おつかれ|かんべえ|官兵衛/]];
 function ggNorm(q) { return String(q || '').replace(/[Ａ-Ｚａ-ｚ０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[\s　？?！!。、，,．.]/g, '').toLowerCase(); }
 function ggIntent(q) { var n = ggNorm(q); if (!n) return 'empty'; for (var i = 0; i < GG_INT.length; i++) if (GG_INT[i][1].test(n)) return GG_INT[i][0]; return 'unknown'; }
-function ggHelp() { return ['聞けること：', '・「いまの戦況は？」「目標まで あといくら？」「いまのクールは？」', '・「この曜日の傾向は？」過去の全日報から、曜日別の実績・走行距離・実車率', '・「時間帯別は？」「GOと手上げの傾向は？」「高単価はどこ？」', '・「どこへ向かう？」現在地に近い、過去の実績のある場所（根拠つきの候補）', '・「作戦：第2クールは○○で流す」と話すと記録し、あとで「作戦の結果は？」で、同曜日の同じ時間帯の平均と比べます', '・「根拠は？」対象期間・出番数・件数・除いた件数', '答えは、日報の確定した記録（分析パック）と、この端末の記録だけから作ります。未確定・読み取り不良の項目は使わず、データが無いものは「データなし」と答えます。'];}
+function ggHelp() { return ['聞けること：', '・「いまの戦況は？」「目標まで あといくら？」「いまのクールは？」', '・「この曜日の傾向は？」過去の全日報から、曜日別の実績・走行距離・実車率', '・「時間帯別は？」「時間帯別の売上は？」「町別の傾向は？」「GOと手上げの傾向は？」「高単価はどこ？」', '・「どこへ向かう？」現在地に近い、過去の実績のある場所（根拠つきの候補）', '・「作戦：第2クールは○○で流す」と話すと記録し、あとで「作戦の結果は？」で、同曜日の同じ時間帯の平均と比べます', '・「根拠は？」対象期間・出番数・件数・除いた件数', '答えは、日報の確定した記録（分析パック）と、この端末の記録だけから作ります。未確定・読み取り不良の項目は使わず、データが無いものは「データなし」と答えます。'];}
 function ggReply(q, C) {
   /* 純粋な関数（画面に触れない）：C＝{R:戦況, G:目標計算, live:今日の入力, N:近くの実績, LOC:現在地, moving:走行中, hasPack, nowS, cfg:{start,end}}。戻り値＝{tag, lines[]} */
   var it = ggIntent(q), L = [], tag = '';
@@ -1046,6 +1046,19 @@ function ggReply(q, C) {
     }
     if (C.LOC && C.N && C.N.items && C.N.items.length) L.push('近くの実績のある場所：' + C.N.items[0].name + '（' + C.N.items[0].km + 'km）。くわしくは「どこへ向かう？」。');
     L.push('作戦案は、過去の記録にもとづく候補です。効果や乗車を保証するものではありません。' + (M ? bas() : '（過去の記録＝分析パックが、この端末にありません）')); return { tag: '作戦案', lines: L };
+  }
+  if (it === 'bandval') {
+    if (!M) return noMem; var bs = M.bands || []; if (!bs.length) return { tag: '時間帯別の売上', lines: ['時間帯別の単価・1時間あたりの売上は、まだ記録からできません（データなし）。'] };
+    L.push('時間帯別の実績（乗車時刻・確定した日報から。空転を除く）：');
+    bs.forEach(function (b) { L.push((b.band === bn ? '▶' : '') + b.band + '：乗車' + b.n + '件・' + b.days + '日、平均単価' + (b.avg_fare === null ? '—' : yen(b.avg_fare) + '円') + '、営業1時間あたり約' + (b.rate === null ? '—' : b.rate) + '回・約' + (b.fare_per_hour === null ? '—' : yen(b.fare_per_hour) + '円') + '（信頼度' + b.conf + '）'); });
+    L.push('1時間あたりの売上＝その時間帯の運賃合計÷営業していた時間（税込）。参考外・低は、結論に使わないでください。' + bas()); return { tag: '時間帯別の売上', lines: L };
+  }
+  if (it === 'towntrend') {
+    if (!M) return noMem; var tw = (M.towns || []).slice(); if (!tw.length) return { tag: '町別の傾向', lines: ['信頼度が中以上の町は、まだありません（データなし）。'] };
+    var cur = bn ? tw.filter(function (t) { return t.band === bn; }) : []; var src = cur.length ? cur : tw;
+    L.push(cur.length ? 'いまの時間帯（' + bn + '）に、乗車の実績が多い町（信頼度が中以上・件数の多い順）：' : 'この時間帯の実績が少ないため、全時間帯で、乗車の実績が多い町：');
+    src.slice(0, 5).forEach(function (t) { L.push(t.town + (cur.length ? '' : '（' + t.band + '）') + '：' + t.n + '件（GO' + t.go + '・手上げ' + t.teage + '）・' + t.days + '日、平均' + (t.avg_fare === null ? '—' : yen(t.avg_fare) + '円') + '（信頼度' + t.conf + '）' + (t.garage_effect ? '＝出庫地点の影響の可能性' : '')); });
+    L.push('町は、乗車した場所（乗せた件数）です。需要の予測ではなく、順位や乗車の確率は付けていません。' + bas()); return { tag: '町別の傾向', lines: L };
   }
   if (it === 'planres') {
     var pe = C.planEval || []; if (!pe.length) return { tag: '作戦', lines: ['記録した作戦が、ありません。「作戦：第2クールは○○で流す」のように話すと、記録します。'] };
@@ -1237,17 +1250,28 @@ function ggTxt(t, tag) { var p = document.createElement(tag || 'p'); p.textConte
    ②「回答を保存」：ChatGPTの回答を貼り付けて、官兵衛の長期記憶に残す（検索できる）。 ===== */
 var GGCHAT = { q: '', t: '' };
 function ggParseSave(text) {
-  /* ChatGPTの回答の末尾の「【官兵衛保存】…【/官兵衛保存】」を読む。無ければ null。要約・作戦（と、かける分数）を取り出す */
-  var m = /【官兵衛保存】([\s\S]*?)【\/官兵衛保存】/.exec(String(text || '')); if (!m) return null;
+  /* ChatGPTの回答の末尾の「【官兵衛保存】…【/官兵衛保存】」を読む。無ければ null。要約・作戦（と、かける時間）を取り出す。
+     ChatGPTの書き方のゆれ（**太字**・コードの囲み・箇条書きの印・半角コロン・閉じの区切りの省略・「90分」「1時間30分」）に、強くしてある */
+  var t = String(text || '').replace(/```[a-z]*\r?\n?/gi, '').replace(/\*\*|__|`/g, ''), m = /【\s*官兵衛保存\s*】([\s\S]*?)(?:【\s*\/\s*官兵衛保存\s*】|$)/.exec(t); if (!m) return null;
   var out = { summary: '', plan: '', dur: 60 }, ls = m[1].split(/\r?\n/);
-  ls.forEach(function (l) { var a = /^\s*要約[:：]\s*(.+)$/.exec(l), b = /^\s*作戦[:：]\s*(.+)$/.exec(l); if (a) out.summary = a[1].trim().slice(0, 200); if (b) { var t = b[1].trim(), d = /[｜|]\s*(\d+)\s*分\s*$/.exec(t); if (d) { out.dur = Math.min(480, Math.max(10, +d[1])); t = t.replace(/[｜|]\s*\d+\s*分\s*$/, '').trim(); } out.plan = t.replace(/^（.*）$/, '').slice(0, 80); } });
+  ls.forEach(function (l) {
+    l = l.replace(/^\s*(?:[-*・●■]|\d+[.)）])\s*/, '');
+    var a = /^\s*要約\s*[:：]\s*(.+)$/.exec(l), b = /^\s*作戦\s*[:：]\s*(.+)$/.exec(l);
+    if (a) out.summary = a[1].trim().slice(0, 200);
+    if (b) {
+      var tt = b[1].trim(), d = /[｜|、,\s]\s*(?:(\d+)\s*時間)?\s*(?:(\d+)\s*分)?\s*$/.exec(tt), mins = 0;
+      if (d && (d[1] || d[2])) { mins = (d[1] ? +d[1] * 60 : 0) + (d[2] ? +d[2] : 0); tt = tt.slice(0, d.index).trim(); }
+      if (mins) out.dur = Math.min(480, Math.max(10, mins));
+      out.plan = tt.replace(/^[（(].*[）)]$/, '').replace(/[｜|、,]\s*$/, '').slice(0, 80);
+    }
+  });
   return out;
 }
 function ggSaveChatgpt(text) {
   /* ChatGPTの回答を、官兵衛に保存（長期記憶）。区切りに「作戦」があれば、作戦としても記録する（開始＝いま・かける分数）。戻り値：{ok, planned} */
   var t = String(text || '').trim(); if (!t) return { ok: false, planned: false };
   var C = ggContext(), now = C.nowS, ps = ggParseSave(t), msg = { id: now + ':' + ('0' + new Date().getSeconds()).slice(-2) + '#c' + (GGSEQ++), t: now, day: C.day, wd: (dtParse(now) ? '日月火水木金土'.charAt(dtParse(now).getDay()) : ''), band: ggBandNow(now), q: GGCHAT.q || '（ChatGPTへの相談）', tag: 'ChatGPT',
-    a: (ps && ps.summary ? ['要約：' + ps.summary] : []).concat(t.replace(/【官兵衛保存】[\s\S]*?【\/官兵衛保存】/, '').split(/\r?\n/).filter(function (x) { return x.trim(); }).slice(0, 60).map(function (x) { return x.slice(0, 400); })) };
+    a: (ps && ps.summary ? ['要約：' + ps.summary] : []).concat(t.replace(/【\s*官兵衛保存\s*】[\s\S]*?(?:【\s*\/\s*官兵衛保存\s*】|$)/, '').split(/\r?\n/).filter(function (x) { return x.trim(); }).slice(0, 60).map(function (x) { return x.slice(0, 400); })) };
   ggPut('msgs', msg); GGRECENT.push({ t: msg.t, q: msg.q, tag: 'ChatGPT' });
   var planned = false;
   if (ps && ps.plan && C.R && C.nowM !== null && C.nowM !== undefined) {
@@ -2086,7 +2110,7 @@ $('synow').onclick = function () { if (!SY.keys) { syMsg('鍵が、まだ入っ�
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') syncCheck(false); });
 window.addEventListener('online', function () { syncCheck(false); });
 window.addEventListener('resize', navMeasure);
-</script><div id="bver" style="position:fixed;left:0;right:0;top:var(--sat,0px);height:14px;padding-right:6px;box-sizing:border-box;text-align:right;background:#061552;z-index:99;font:11px/14px -apple-system,sans-serif;color:rgba(255,226,122,.9);pointer-events:none">試験版 V89｜D＝向きの固定なし</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
+</script><div id="bver" style="position:fixed;left:0;right:0;top:var(--sat,0px);height:14px;padding-right:6px;box-sizing:border-box;text-align:right;background:#061552;z-index:99;font:11px/14px -apple-system,sans-serif;color:rgba(255,226,122,.9);pointer-events:none">試験版 V90｜D＝向きの固定なし</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
 function inset(side){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding-'+side+':env(safe-area-inset-'+side+')';document.body.appendChild(d);var k='padding'+side.charAt(0).toUpperCase()+side.slice(1),v=parseFloat(getComputedStyle(d)[k])||0;d.parentNode.removeChild(d);return v}
 function unit(u){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;height:'+u;document.body.appendChild(d);var v=Math.round(d.getBoundingClientRect().height);d.parentNode.removeChild(d);return v}
 function mm(q){try{return matchMedia(q).matches?'○':'×'}catch(e){return '?'}}
