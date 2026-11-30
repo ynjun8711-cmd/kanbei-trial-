@@ -155,6 +155,20 @@ header.hb .ttl{font-size:34px;letter-spacing:.06em}
 #iv .two button{height:48px!important;min-height:48px!important;font-size:14px!important;white-space:nowrap!important}
 #iv #undoarea:empty{display:none!important}
 #iv .note{padding:8px 10px!important;margin:4px 0!important;line-height:1.55!important}
+
+/* ===== 軍議（2026-11-30）：営業中に官兵衛へ相談。iPhone単独・ルール型・通信なし ===== */
+#gg .ggchips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+#gg .ggchips button{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid #F5C542;background:#0a2a86;color:#FFE27A;font-size:15px;font-weight:800}
+#gg .gglog{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+#gg .ggq{align-self:flex-end;max-width:88%;background:#0a2a86;border:1.5px solid rgba(255,211,79,.6);border-radius:14px 14px 4px 14px;padding:8px 12px;color:#fff;font-size:16px}
+#gg .gga{align-self:flex-start;max-width:96%;background:rgba(5,20,78,.94);border:1.5px solid rgba(255,211,79,.45);border-radius:14px 14px 14px 4px;padding:8px 12px;color:#fff;font-size:16px;line-height:1.7}
+#gg .gga .gt{display:block;font-size:12px;font-weight:800;color:#FFE27A;margin-bottom:2px}
+#gg .gga p{margin:0 0 4px}
+#gg .ggform{display:flex;gap:8px;margin:6px 0}
+#gg #ggq{flex:1;min-width:0;height:48px;font-size:17px;padding:0 12px;border-radius:12px;border:1.5px solid #F5C542;background:#fff;color:#101a3a}
+#gg #ggsend{flex:none;min-width:84px;height:48px;border-radius:999px;border:2px solid #fff4c2;background:linear-gradient(180deg,#fff0a8,#f6c52c 55%,#d99a10);color:#101a3a;font-size:17px;font-weight:800}
+#gg .ggspk{display:flex;align-items:center;gap:8px;color:#cfeeff;font-size:14px;min-height:44px}
+#gg .ggspk input{width:22px;height:22px}
 /* ===== v6：戦略分析官との一体化（試作）。html.hm＝戦略分析官を表示／html.im＝営業入力を表示（下部メニューは、戦略分析官のものを、そのまま、見せる）／どちらも無し＝従来の営業入力だけ ===== */
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sabu:calc(var(--sab) * .4);--vfix:0px}
 body>#hf{position:fixed;left:0;top:var(--sat);width:100%;height:calc(100% - var(--sat) - var(--sabu) + var(--vfix));border:0;background:#061552;z-index:0}
@@ -166,10 +180,10 @@ html.hm body,html.im body{padding:0;min-height:0;overflow:hidden}
 .hpage:not(#iv){display:none}
 html.hm .hpage,html.hm #iv{display:none}
 html.im:not([data-ovp="iv"]) body>#iv{display:none}
-html.kbd.im body>#iv,html.kbd.im body>#mg,html.kbd.im body>#dg,html.kbd.im body>#gl,html.kbd.im body>#nb{padding-bottom:calc(var(--kbh,0px) + 60px)}
+html.kbd.im body>#iv,html.kbd.im body>#mg,html.kbd.im body>#dg,html.kbd.im body>#gl,html.kbd.im body>#nb,html.kbd.im body>#gg{padding-bottom:calc(var(--kbh,0px) + 60px)}
 .line{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;text-decoration:none;color:#fff;font-size:14px;line-height:1.4;padding:8px 14px!important}.line .lt{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.line b{color:#FFE27A}.line .go,.kb-ov .go{color:#FFE27A;font-weight:800;font-size:13px;line-height:1.2;white-space:nowrap}.line .go{flex:none;margin-left:auto}
-html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb{display:block;position:fixed;left:0;right:0;top:var(--sat);bottom:calc(var(--navh,0px) - var(--vfix));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;padding:0 12px 20px;background:#040d29;z-index:5}
-html.im .hpage>header.hb:not(#ov),html.im body>#iv>header.hb,html.im body>#mg>header.hb,html.im body>#dg>header.hb,html.im body>#gl>header.hb,html.im body>#nb>header.hb{margin-top:2px;position:static}
+html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{display:block;position:fixed;left:0;right:0;top:var(--sat);bottom:calc(var(--navh,0px) - var(--vfix));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:none;padding:0 12px 20px;background:#040d29;z-index:5}
+html.im .hpage>header.hb:not(#ov),html.im body>#iv>header.hb,html.im body>#mg>header.hb,html.im body>#dg>header.hb,html.im body>#gl>header.hb,html.im body>#nb>header.hb,html.im body>#gg>header.hb{margin-top:2px;position:static}
 .ibk{display:none;flex:none;align-items:center;justify-content:center;min-width:58px;height:38px;margin:0 0 0 6px;padding:0 6px;font-size:14px;font-weight:700;letter-spacing:.02em;white-space:nowrap;text-decoration:none;border:1.5px solid rgba(255,211,79,.85);border-radius:11px;background:linear-gradient(180deg,#fff8cc,#FFE27A 48%,#f0b830);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:.5px rgba(70,35,0,.7);-webkit-tap-highlight-color:rgba(255,211,79,.25)}
 html.im .ibk{display:flex;visibility:hidden}
 html.im #iv .ibk{display:none}
@@ -309,6 +323,15 @@ html.im body header.hb .ibk{position:absolute!important;left:8px!important;top:5
 <div id="nb" class="hpage">
 <header class="hb"><a class="ibk" href="#" role="button" aria-label="戻る">← 戻る</a><span class="emb" role="img" aria-label="黒田藤巴"></span><span class="ttl" data-bt="近くの実績">近くの実績</span></header>
 <div class="plate" id="near"><div class="note">現在地を取得しています…</div></div><div class="foot" aria-hidden="true"></div></div>
+
+<div id="gg" class="hpage">
+<header class="hb"><a class="ibk" href="#" role="button" aria-label="戻る">← 戻る</a><span class="emb" role="img" aria-label="黒田藤巴"></span><span class="ttl" data-bt="軍議">軍議</span></header>
+<div class="note" id="ggnote">停車中にお使いください。この端末の営業記録・分析パック・目標だけで答えます（通信なし・課金なし）。声で聞くときは、キーボードの🎤（音声入力）を使ってください。</div>
+<div class="ggchips" id="ggchips"></div>
+<div class="gglog" id="gglog" aria-live="polite"></div>
+<form class="ggform" id="ggform" autocomplete="off"><input id="ggq" type="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" placeholder="例：いまの戦況は？" aria-label="軍議への質問"><button id="ggsend" type="submit">相談</button></form>
+<label class="ggspk"><input type="checkbox" id="ggspk"> 答えを読み上げる（端末の読み上げ機能）</label>
+<div class="foot" aria-hidden="true"></div></div>
 
 <input id="ogf" type="file" accept="image/*" multiple hidden><input id="ogc" type="file" accept="image/*" capture="environment" hidden><input id="ogr" type="file" accept="image/*" hidden>
 <div id="ogbar" role="dialog" aria-label="原本日報を登録"><b id="ogt">原本日報を登録</b><div class="ogm" id="ogside"><button type="button" data-s="front" class="pri">表面</button><button type="button" data-s="back">裏面</button></div><div class="ogm"><button type="button" id="ogcam">カメラで撮影</button><button type="button" id="ogfile">ファイルを選ぶ</button></div><button type="button" id="ogpaste" class="wide">クリップボードから貼り付け</button><div id="ogmsg" class="ogmsg">コピーした画像（スクリーンショットなど）は、「貼り付け」で、写真アプリを通さずに登録できます</div><button type="button" id="ogclose" class="wide">閉じる</button></div>
@@ -846,6 +869,116 @@ function renderNearby0() {
   var ae = document.activeElement; if (ae && box.contains(ae) && ae.tagName === 'INPUT') return;
   box.innerHTML = H;
 }
+
+/* ===== 軍議：営業中に官兵衛へ相談（iPhone単独・ルール型・通信なし・課金なし）。答えは、この端末の営業記録・分析パック・目標だけから作る。無いデータは「データなし」と答え、推測しない。走行中は、答えない ===== */
+var GG_CHIPS = ['いまの戦況は？', '目標まで あといくら？', 'いまのクールは？', 'どこへ向かう？', '今日の件数は？', '休憩は？', '何ができる？'];
+var GG_INT = [['help', /使い方|ヘルプ|できる|何が|なにが|機能|help/], ['thanks', /ありがとう|助かる|感謝/], ['area', /どこ|エリア|向かう|行く|走る|近く|場所|待機|流す|流し/], ['rest', /休憩|休む|休み|やすむ|やすみ|きゅうけい/], ['count', /空転|迎車|手上げ|てあげ|回数|件数|何件|何回|go|無線|乗車/], ['goal', /目標|ノルマ|あと|残り|いくら|達成|必要|足りない|届く/], ['cool', /クール|時間帯|これから|次|見通し|狙い|1時間|一時間|ペース/], ['status', /戦況|状況|いま|今|調子|どう|同時刻|比べ|平均|曜日|勝って|負けて|遅れ/], ['hello', /こんにちは|こんばんは|おはよう|お疲れ|おつかれ|かんべえ|官兵衛/]];
+function ggNorm(q) { return String(q || '').replace(/[Ａ-Ｚａ-ｚ０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[\s　？?！!。、，,．.]/g, '').toLowerCase(); }
+function ggIntent(q) { var n = ggNorm(q); if (!n) return 'empty'; for (var i = 0; i < GG_INT.length; i++) if (GG_INT[i][1].test(n)) return GG_INT[i][0]; return 'unknown'; }
+function ggHelp() { return ['聞けること：', '・「いまの戦況は？」同曜日・同時刻の平均との比較', '・「目標まで あといくら？」会社・個人の目標と、必要な1時間あたり', '・「いまのクールは？」クールごとの目標と実績', '・「どこへ向かう？」現在地に近い、過去の実績のある場所', '・「今日の件数は？」GO・手上げ・空転の件数', '・「休憩は？」休憩と働いた時間', '答えは、この端末の記録と分析パックだけから作ります。データが無いものは「データなし」と答え、推測しません。']; }
+function ggReply(q, C) {
+  /* 純粋な関数（画面に触れない）：C＝{R:戦況, G:目標計算, live:今日の入力, N:近くの実績, LOC:現在地, moving:走行中, hasPack, nowS, cfg:{start,end}}。戻り値＝{tag, lines[]} */
+  var it = ggIntent(q), L = [], tag = '';
+  if (it === 'empty') return { tag: '軍議', lines: ['ご用件をどうぞ。例：「いまの戦況は？」'] };
+  if (it === 'help') return { tag: '使いかた', lines: ggHelp() };
+  if (it === 'thanks') return { tag: '軍議', lines: ['お役に立てて何よりです。安全運転で。'] };
+  if (it === 'hello') return { tag: '軍議', lines: ['お疲れさまです。「いまの戦況は？」のように、聞いてください。'] };
+  if (C.moving) return { tag: '走行中', lines: ['走行中です。停車してから、もう一度お聞きください。'] };
+  var R = C.R, G = C.G;
+  if (it === 'status') {
+    tag = '戦況';
+    if (!R) return { tag: tag, lines: ['戦況を計算できませんでした。営業の記録と設定を確認してください。'] };
+    L.push(R.wd + '曜 ' + String(C.nowS).slice(-5) + '。本日の累計は' + yen(R.todayEx) + '円（税抜）です。');
+    if (R.before) L.push('営業開始前です（開始予定 ' + C.cfg.start + '）。比較は、営業開始後に行います。');
+    else if (R.avg === null) L.push('同じ' + R.wd + '曜日で、同じ時刻まで比べられる出番が無いため、同時刻の比較は「データなし」です。');
+    else { L.push('同じ' + R.wd + '曜日の同時刻の平均は' + yen(R.avg) + '円（' + R.nUsed + '出番' + (R.refOnly ? '・参考' : '') + '）。差は' + sg(R.diff) + 'です。'); if (R.verdict && R.verdict.text) L.push(R.verdict.text); }
+    if (R.dayAvg) L.push(R.wd + '曜の1出番平均は' + yen(R.dayAvg.avg) + '円（' + R.dayAvg.n + '出番）。');
+    return { tag: tag, lines: L };
+  }
+  if (it === 'goal') {
+    tag = '目標';
+    if (!R) return { tag: tag, lines: ['目標との比較を計算できませんでした。'] };
+    var T = R.tg, cn = T.company - R.todayEx, pn = T.personal - R.todayEx;
+    L.push('本日の累計は' + yen(R.todayEx) + '円（税抜）。');
+    L.push('会社目標（1出番 ' + yen(T.company) + '円）：' + (cn <= 0 ? '達成しています。' : 'あと' + yen(cn) + '円です。'));
+    L.push('個人目標（1出番 ' + yen(T.personal) + '円）：' + (pn <= 0 ? '達成しています。' : 'あと' + yen(pn) + '円です。'));
+    if (G && G.final && G.final.need) L.push('残り' + hm(G.remHours * 60) + 'で、1時間あたり約' + yen(G.final.need) + '円が必要です。');
+    else if (G && G.final && G.final.diff >= 0) L.push('個人の累計目標（' + yen(G.final.target) + '円）に届いています。');
+    return { tag: tag, lines: L };
+  }
+  if (it === 'cool') {
+    tag = 'クール';
+    if (!G) return { tag: tag, lines: ['クールの計算ができませんでした。'] };
+    if (G.beforeStart) return { tag: tag, lines: ['営業開始前です（開始予定 ' + C.cfg.start + '）。'] };
+    var c = G.cools[G.cur], row = R && R.coolRows ? R.coolRows[G.cur] : null;
+    L.push('いまは' + c.name + 'クール（' + c.span + '）。このクールの目標は' + yen(c.target) + '円、いまの実績は' + yen(c.sales) + '円です。');
+    if (row && row.avg !== null && row.avg !== undefined) L.push('同じ曜日の、このクールの平均は' + yen(row.avg) + '円です。'); else L.push('同じ曜日の、このクールの平均は「データなし」です。');
+    var rc = G.recalc && G.recalc[0]; if (rc && rc.left > 0 && rc.hours > 0) L.push('このクールの残りは' + hm(rc.hours * 60) + '。目標まで、あと' + yen(rc.left) + '円（1時間あたり約' + yen(rc.perHour) + '円）です。');
+    else if (rc && rc.left === 0) L.push('このクールの目標には、届いています。');
+    return { tag: tag, lines: L };
+  }
+  if (it === 'count') {
+    tag = '件数';
+    var go = 0, te = 0, idl = 0; (C.live || []).forEach(function (e) { if (e.kind === 'idle') idl++; else if (e.kind === 'go') go++; else if (e.kind === 'teage') te++; });
+    L.push('本日の乗車は' + (go + te) + '回（GO無線 ' + go + '・手上げ ' + te + '）、空転 ' + idl + '回です。');
+    if (!(C.live || []).length) L.push('まだ入力がありません。');
+    return { tag: tag, lines: L };
+  }
+  if (it === 'rest') {
+    tag = '休憩';
+    if (!G) return { tag: tag, lines: ['休憩の計算ができませんでした。'] };
+    L.push('ここまでの休憩は合計' + hm(G.breakMin) + '、働いた時間は約' + hm(G.workedMin) + 'です。');
+    L.push('休む時間の指示は出しません。疲れを感じたら、安全を優先して、停車して休んでください。');
+    return { tag: tag, lines: L };
+  }
+  if (it === 'area') {
+    tag = '近くの実績';
+    if (!C.LOC) return { tag: tag, lines: ['現在地が取れていません。位置情報を許可して、「近くの実績」の画面で、現在地を取得してください。位置は、この端末の中だけで使います。'] };
+    var N = C.N; if (!N || N.note === 'nopack') return { tag: tag, lines: ['分析パックを取り込むと、近くの実績を答えられます（設定の「管理」の「分析パック」）。'] };
+    if (!N.items.length) return { tag: tag, lines: ['近くに、過去の実績のある場所が、ありません。'] };
+    L.push((N.place ? N.place.name + '付近。' : '') + '現在地に近い順に、過去の実績のある場所です（時間帯 ' + (N.band || '対象外') + '）。');
+    N.items.slice(0, 3).forEach(function (x) {
+      var f = function (k, c) { return !c || c.n === 0 ? k + ' 実績なし' : (c.conf === '参考外' ? k + ' データ不足（' + c.n + '件）' : k + ' ' + c.n + '件・平均' + (c.avg === null ? '—' : yen(c.avg) + '円')); };
+      L.push(x.name + (x.level === 'ward' ? '（区全体）' : '') + '：' + x.km + 'km。' + f('GO', x.go) + '、' + f('手上げ', x.teage) + '。');
+    });
+    L.push('過去の実績にもとづく目安です。乗車は保証できません（空車で待った時間などは日報から分かりません）。');
+    return { tag: tag, lines: L };
+  }
+  return { tag: '軍議', lines: ['「' + String(q).slice(0, 20) + '」は、まだ分かりません。次のように聞いてください：', GG_CHIPS.join('／')] };
+}
+function ggContext() {
+  var C = { R: null, G: null, live: [], N: null, LOC: LOC, moving: false, hasPack: !!PACK, nowS: nowStr(), cfg: GCFG };
+  try { C.R = paceCurrent(); } catch (e) {}
+  try { C.live = entries(today()).filter(function (e) { return !e.deleted; }); C.G = goalCalc(C.live, C.nowS, GCFG, BRK, goalTargets(), true); } catch (e) {}
+  try { C.moving = isMoving(LOC, LOCPREV); } catch (e) {}
+  try { C.N = nearbyCalc(LOC, C.nowS, PACK, C.G); } catch (e) {}
+  return C;
+}
+function ggSpeak(text) {
+  try {
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return false;
+    speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(String(text).replace(/[／・]/g, '、')); u.lang = 'ja-JP'; u.rate = 1.0;
+    var vs = speechSynthesis.getVoices ? speechSynthesis.getVoices() : [], jv = null; for (var i = 0; i < vs.length; i++) if (/^ja/i.test(vs[i].lang)) { jv = vs[i]; break; } if (jv) u.voice = jv;
+    speechSynthesis.speak(u); return true;
+  } catch (e) { return false; }
+}
+function ggAsk(q) {
+  q = String(q || '').trim(); var log = $('gglog'); if (!log) return;
+  var r = ggReply(q, ggContext());
+  var qd = document.createElement('div'); qd.className = 'ggq'; qd.textContent = q || '（入力なし）';
+  var ad = document.createElement('div'); ad.className = 'gga'; var t = document.createElement('span'); t.className = 'gt'; t.textContent = '官兵衛・' + r.tag; ad.appendChild(t);
+  r.lines.forEach(function (l) { var p = document.createElement('p'); p.textContent = l; ad.appendChild(p); });
+  log.appendChild(qd); log.appendChild(ad);
+  while (log.children.length > 12) log.removeChild(log.firstChild);                        /* 画面の中だけ（保存しない）。古いものから消す */
+  try { ad.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+  var sp = $('ggspk'); if (sp && sp.checked) ggSpeak(r.lines.join('。'));
+}
+(function () {
+  var box = $('ggchips'); if (!box) return;
+  GG_CHIPS.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.textContent = c.replace(/？$/, ''); b.onclick = function () { ggAsk(c); }; box.appendChild(b); });
+  $('ggform').onsubmit = function (e) { e.preventDefault(); var i = $('ggq'); ggAsk(i.value); i.value = ''; return false; };
+  var sp = $('ggspk'); try { sp.checked = lsGet('kbt_ggspk') === '1'; } catch (e) {} sp.onchange = function () { try { lsSet('kbt_ggspk', sp.checked ? '1' : '0'); } catch (e) {} if (!sp.checked && window.speechSynthesis) speechSynthesis.cancel(); };
+})();
 function locUpdate() {
   if (!navigator.geolocation) { LOCERR = 'この環境では、位置情報を使えません'; renderNearby(); return; }
   try { navigator.geolocation.getCurrentPosition(function (p) {
@@ -967,8 +1100,8 @@ function scrOf(d) { return d.querySelector('.screen.kb-on') || d.querySelector('
 function navMeasure() { try { var f = $('hf'), d = f.contentDocument; if (!d) return; var sc = scrOf(d); var n = (sc && sc.querySelector('.nav')) || d.querySelector('.nav'); if (!n) return; var r = n.getBoundingClientRect(), ft = f.getBoundingClientRect().top; var h = Math.max(0, Math.round(window.innerHeight + (SY.vfix || 0) - (r.top + ft)));   /* 表示枠は、安全領域の内側にあるため、枠の上端の分を、足す */ document.documentElement.style.setProperty('--navh', h + 'px'); } catch (e) {} }
 
 /* ===== 入力データの連携（営業入力 → 営業状況・営業日報・営業分析）。同じ端末の中の記録（entries）から、今日の暫定値を作り、戦略分析官の各画面に、カードとして差し込む。通信なし・オフラインでも動く。日報で確定した値とは、別の欄（暫定）として表示する ===== */
-var LIVE_IDS = { status: ['pace', 'sum', 'cool'], s1: ['pace', 'sum', 'cool'], nippo: ['list'], s2: ['list'], settings: ['lk-mg', 'lk-dg'], s4: ['lk-mg', 'lk-dg'], goal: ['lk-gl'], strategy: ['lk-nb'] };
-var LK = { 'lk-mg': ['mg', '同期・バックアップ', '鍵ファイル・最新の確認・バックアップの書き出しと復元・分析パック'], 'lk-dg': ['dg', '診断', '端末内の保存の確認・同期の診断'], 'lk-gl': ['gl', '今日の売上目標（クール別）', 'この端末の入力から、クールごとの目標と実績・必要な売上・休憩'], 'lk-nb': ['nb', 'いま向かうなら（現在地から）', '現在地に近い、過去の実績のある場所'] };
+var LIVE_IDS = { status: ['pace', 'sum', 'cool'], s1: ['pace', 'sum', 'cool'], nippo: ['list'], s2: ['list'], settings: ['lk-mg', 'lk-dg'], consult: ['lk-gg'], s4: ['lk-mg', 'lk-dg'], goal: ['lk-gl'], strategy: ['lk-nb'] };
+var LK = { 'lk-mg': ['mg', '同期・バックアップ', '鍵ファイル・最新の確認・バックアップの書き出しと復元・分析パック'], 'lk-dg': ['dg', '診断', '端末内の保存の確認・同期の診断'], 'lk-gl': ['gl', '今日の売上目標（クール別）', 'この端末の入力から、クールごとの目標と実績・必要な売上・休憩'], 'lk-gg': ['gg', '軍議（営業中の相談）', '戦況・目標・クール・近くの実績を、文字か声で相談（この端末だけで答えます）'], 'lk-nb': ['nb', 'いま向かうなら（現在地から）', '現在地に近い、過去の実績のある場所'] };
 var LIVE_CSS = '.kb-hasog .orig-old{display:none!important}' + '.kb-og .ogg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0}.kb-og .ogg h4{margin:0 0 4px;font-size:13px;color:#FFE27A;text-align:center}.kb-og .ogc{min-width:0}.kb-og .ogg a{display:block;margin:0 0 6px;text-decoration:none}.kb-og .ogg img{width:100%;height:auto;object-fit:contain;border:1.5px solid #FFD34F;border-radius:8px;display:block;background:#051446;box-sizing:border-box}.kb-og .ogg .sm{text-align:center;padding:30px 0}.kb-og .ogg a{touch-action:manipulation}.kb-og .ogadd{display:block;text-align:center;margin-top:6px;padding:10px;border:1.5px solid #FFD34F;border-radius:10px;color:#FFE27A;text-decoration:none;font-weight:700;font-size:14px}' + '.kb-live{border:1.5px solid rgba(255,211,79,.85);border-radius:14px;background:rgba(5,20,78,.95);padding:8px 12px;margin:0 0 8px;color:#fff;font-size:14px;line-height:1.65;text-shadow:none;position:relative;z-index:1}.kb-live h3{margin:0 0 4px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;min-height:0!important;font-size:15px!important;line-height:1.4!important;color:#FFE27A;font-weight:800;letter-spacing:.02em}.kb-live .kv{display:flex;justify-content:space-between;gap:8px;border-top:1px solid rgba(255,255,255,.12);padding:3px 0}.kb-live .kv:first-of-type{border-top:0}.kb-live .kv b{color:#fff;font-weight:800}.kb-live .sm{font-size:12px;color:#cfe0ff;margin-top:6px}.kb-live .neg{color:#ff8a7a}.kb-live .pos{color:#8fe3a0}.kb-ov{display:block;text-decoration:none!important;color:#fff!important}.kb-ov .go{display:block;text-align:right;color:#FFE27A;font-weight:800;margin-top:4px}';
 function liveStats() {
   var d = today(), l = entries(d).filter(function (e) { return !e.deleted; }), o = { date: d, rows: l, go: 0, te: 0, id: 0, ia: 0, tot: 0, cool: [0, 1, 2, 3].map(function () { return { n: 0, s: 0, i: 0 }; }) };
@@ -1078,7 +1211,7 @@ function bksUpdate() {
     c.toggle('bks', c.contains('bk') && y > 36);
   } catch (e) {}
 }
-['iv', 'mg', 'dg', 'gl', 'nb'].forEach(function (i) { var e = $(i); if (e) e.addEventListener('scroll', bksUpdate, { passive: true }); });
+['iv', 'mg', 'dg', 'gl', 'nb', 'gg'].forEach(function (i) { var e = $(i); if (e) e.addEventListener('scroll', bksUpdate, { passive: true }); });
 function openOv(pg) {
   /* アプリ内のページ（営業入力・管理・診断・売上目標・近くの実績）を開く。開いた元を、覚える（「← 戻る」で、そこへ戻る） */
   var c = document.documentElement.classList;
@@ -1637,7 +1770,7 @@ $('synow').onclick = function () { if (!SY.keys) { syMsg('鍵が、まだ入っ�
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') syncCheck(false); });
 window.addEventListener('online', function () { syncCheck(false); });
 window.addEventListener('resize', navMeasure);
-</script><div id="bver" style="position:fixed;left:0;right:0;top:var(--sat,0px);height:14px;padding-right:6px;box-sizing:border-box;text-align:right;background:#061552;z-index:99;font:11px/14px -apple-system,sans-serif;color:rgba(255,226,122,.9);pointer-events:none">試験版 V80｜B＝ステータスバー黒</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
+</script><div id="bver" style="position:fixed;left:0;right:0;top:var(--sat,0px);height:14px;padding-right:6px;box-sizing:border-box;text-align:right;background:#061552;z-index:99;font:11px/14px -apple-system,sans-serif;color:rgba(255,226,122,.9);pointer-events:none">試験版 V81｜B＝ステータスバー黒</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
 function inset(side){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding-'+side+':env(safe-area-inset-'+side+')';document.body.appendChild(d);var k='padding'+side.charAt(0).toUpperCase()+side.slice(1),v=parseFloat(getComputedStyle(d)[k])||0;d.parentNode.removeChild(d);return v}
 function unit(u){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;height:'+u;document.body.appendChild(d);var v=Math.round(d.getBoundingClientRect().height);d.parentNode.removeChild(d);return v}
 function mm(q){try{return matchMedia(q).matches?'○':'×'}catch(e){return '?'}}
