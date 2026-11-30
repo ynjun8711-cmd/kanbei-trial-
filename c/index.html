@@ -164,7 +164,7 @@ header.hb .ttl{font-size:34px;letter-spacing:.06em}
 #gg .gga{align-self:flex-start;max-width:96%;background:rgba(5,20,78,.94);border:1.5px solid rgba(255,211,79,.45);border-radius:14px 14px 14px 4px;padding:8px 12px;color:#fff;font-size:16px;line-height:1.7}
 #gg .gga .gt{display:block;font-size:12px;font-weight:800;color:#FFE27A;margin-bottom:2px}
 #gg .gga p{margin:0 0 4px}
-#gg .ggform{display:flex;gap:8px;margin:6px 0}
+#gg .ggform{display:flex;gap:8px;margin:6px 0;position:sticky;bottom:0;padding:8px 0 4px;background:#040d29;z-index:2}
 #gg #ggq{flex:1;min-width:0;height:48px;font-size:17px;padding:0 12px;border-radius:12px;border:1.5px solid #F5C542;background:#fff;color:#101a3a}
 #gg #ggsend{flex:none;min-width:84px;height:48px;border-radius:999px;border:2px solid #fff4c2;background:linear-gradient(180deg,#fff0a8,#f6c52c 55%,#d99a10);color:#101a3a;font-size:17px;font-weight:800}
 #gg .ggspk{display:flex;align-items:center;gap:8px;color:#cfeeff;font-size:14px;min-height:44px}
@@ -329,8 +329,7 @@ html.im body header.hb .ibk{position:absolute!important;left:8px!important;top:5
 <div class="note" id="ggnote">停車中にお使いください。この端末の営業記録・分析パック・目標だけで答えます（通信なし・課金なし）。声で聞くときは、キーボードの🎤（音声入力）を使ってください。</div>
 <div class="ggchips" id="ggchips"></div>
 <div class="gglog" id="gglog" aria-live="polite"></div>
-<form class="ggform" id="ggform" autocomplete="off"><input id="ggq" type="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" placeholder="例：いまの戦況は？" aria-label="軍議への質問"><button id="ggsend" type="submit">相談</button></form>
-<label class="ggspk"><input type="checkbox" id="ggspk"> 答えを読み上げる（端末の読み上げ機能）</label>
+<label class="ggspk"><input type="checkbox" id="ggspk"> 答えを読み上げる（端末の読み上げ機能）</label><form class="ggform" id="ggform" autocomplete="off"><input id="ggq" type="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" placeholder="例：いまの戦況は？" aria-label="軍議への質問"><button id="ggsend" type="submit">相談</button></form>
 <div class="foot" aria-hidden="true"></div></div>
 
 <input id="ogf" type="file" accept="image/*" multiple hidden><input id="ogc" type="file" accept="image/*" capture="environment" hidden><input id="ogr" type="file" accept="image/*" hidden>
@@ -1770,7 +1769,7 @@ $('synow').onclick = function () { if (!SY.keys) { syMsg('鍵が、まだ入っ�
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') syncCheck(false); });
 window.addEventListener('online', function () { syncCheck(false); });
 window.addEventListener('resize', navMeasure);
-</script><div id="bver" style="position:fixed;left:0;right:0;top:var(--sat,0px);height:14px;padding-right:6px;box-sizing:border-box;text-align:right;background:#061552;z-index:99;font:11px/14px -apple-system,sans-serif;color:rgba(255,226,122,.9);pointer-events:none">試験版 V81｜C＝ステータスバー標準</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
+</script><div id="bver" style="position:fixed;left:0;right:0;top:var(--sat,0px);height:14px;padding-right:6px;box-sizing:border-box;text-align:right;background:#061552;z-index:99;font:11px/14px -apple-system,sans-serif;color:rgba(255,226,122,.9);pointer-events:none">試験版 V82｜C＝ステータスバー標準</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
 function inset(side){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding-'+side+':env(safe-area-inset-'+side+')';document.body.appendChild(d);var k='padding'+side.charAt(0).toUpperCase()+side.slice(1),v=parseFloat(getComputedStyle(d)[k])||0;d.parentNode.removeChild(d);return v}
 function unit(u){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;height:'+u;document.body.appendChild(d);var v=Math.round(d.getBoundingClientRect().height);d.parentNode.removeChild(d);return v}
 function mm(q){try{return matchMedia(q).matches?'○':'×'}catch(e){return '?'}}
