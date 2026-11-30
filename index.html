@@ -167,6 +167,10 @@ header.hb .ttl{font-size:34px;letter-spacing:.06em}
 #gg>.ggform{display:flex;gap:8px;margin:6px 0;position:sticky!important;bottom:0;padding:8px 0 4px;background:#040d29;z-index:2}
 #gg #ggq{flex:1;min-width:0;height:48px;font-size:17px;padding:0 12px;border-radius:12px;border:1.5px solid #F5C542;background:#fff;color:#101a3a}
 #gg #ggsend{flex:none;min-width:84px;height:48px;border-radius:999px;border:2px solid #fff4c2;background:linear-gradient(180deg,#fff0a8,#f6c52c 55%,#d99a10);color:#101a3a;font-size:17px;font-weight:800}
+#gg .ggtools{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 8px}
+#gg .ggtools button{min-height:44px;padding:6px 12px;border-radius:12px;border:1.5px solid #F5C542;background:#0a2a86;color:#FFE27A;font-size:14px;font-weight:800}
+#gg .ggtools button.on{background:linear-gradient(180deg,#fff0a8,#f6c52c);color:#101a3a}
+#gg .ggthumb{max-width:160px;max-height:160px;border-radius:10px;border:1.5px solid rgba(255,211,79,.6);display:block;margin:4px 0}
 #gg .ggspk{display:flex;align-items:center;gap:8px;color:#cfeeff;font-size:14px;min-height:44px}
 #gg .ggspk input{width:22px;height:22px}
 /* ===== v6：戦略分析官との一体化（試作）。html.hm＝戦略分析官を表示／html.im＝営業入力を表示（下部メニューは、戦略分析官のものを、そのまま、見せる）／どちらも無し＝従来の営業入力だけ ===== */
@@ -329,6 +333,8 @@ html.im body header.hb .ibk{position:absolute!important;left:8px!important;top:5
 <div class="note" id="ggnote">停車中にお使いください。この端末の営業記録・分析パック・目標だけで答えます（通信なし・課金なし）。声で聞くときは、キーボードの🎤（音声入力）を使ってください。</div>
 <div class="ggchips" id="ggchips"></div>
 <div class="gglog" id="gglog" aria-live="polite"></div>
+<div class="ggtools"><button type="button" id="ggvoice">🎤 会話モード</button><button type="button" id="ggphoto">📷 写真を添付</button><button type="button" id="ggexp">記録を書き出す</button><button type="button" id="ggai">AI連携の送信内容を確認</button></div><input id="ggphotof" type="file" accept="image/*" hidden>
+<div class="note" id="ggstate" aria-live="polite"></div>
 <label class="ggspk"><input type="checkbox" id="ggspk"> 答えを読み上げる（端末の読み上げ機能）</label><form class="ggform" id="ggform" autocomplete="off"><input id="ggq" type="text" enterkeyhint="send" autocomplete="off" autocapitalize="off" placeholder="例：いまの戦況は？" aria-label="軍議への質問"><button id="ggsend" type="submit">相談</button></form>
 <div class="foot" aria-hidden="true"></div></div>
 
@@ -877,7 +883,7 @@ function renderNearby0() {
 
 /* ===== 軍議：営業中に官兵衛へ相談（iPhone単独・ルール型・通信なし・課金なし）。答えは、この端末の営業記録・分析パック・目標だけから作る。無いデータは「データなし」と答え、推測しない。走行中は、答えない ===== */
 var GG_CHIPS = ['いまの戦況は？', '目標まで あといくら？', 'いまのクールは？', 'どこへ向かう？', '今日の件数は？', 'この曜日の傾向は？', '高単価はどこ？', 'GOと手上げの傾向は？', '根拠は？', '作戦の結果は？', '休憩は？', '何ができる？']
-var GG_INT = [['help', /使い方|ヘルプ|できる|何が|なにが|機能|help/], ['thanks', /ありがとう|助かる|感謝/], ['planres', /作戦.*(結果|検証|どうだった)|(結果|検証).*作戦|成功|失敗|うまくいっ/], ['past', /過去の相談|これまでの相談|相談履歴|さっきの/], ['basis', /根拠|対象期間|期間は|信頼度|元データ|出典|データの(件数|数)|何件分/], ['high', /高単価|高い料金|高額|大きい乗車|ロング|長距離/], ['kind', /(go|無線|迎車)と手上げ|手上げと(go|無線|迎車)|(go|無線|迎車|手上げ)の傾向|手上げの割合|go の割合/], ['km', /走行距離|実車率|キロ|km/], ['band', /時間帯別|時間帯の傾向|何時が|どの時間|時間帯ごと/], ['history', /過去|傾向|曜日別|これまで|平均的/], ['area', /どこ|エリア|向かう|行く|走る|近く|場所|待機|流す|流し|提案/], ['rest', /休憩|休む|休み|やすむ|やすみ|きゅうけい/], ['count', /空転|迎車|手上げ|てあげ|回数|件数|何件|何回|go|無線|乗車/], ['goal', /目標|ノルマ|あと|残り|いくら|達成|必要|足りない|届く/], ['cool', /クール|時間帯|これから|次|見通し|狙い|1時間|一時間|ペース/], ['status', /戦況|状況|いま|今|調子|どう|同時刻|比べ|平均|曜日|勝って|負けて|遅れ/], ['hello', /こんにちは|こんばんは|おはよう|お疲れ|おつかれ|かんべえ|官兵衛/]];
+var GG_INT = [['help', /使い方|ヘルプ|できる|何が|なにが|機能|help/], ['thanks', /ありがとう|助かる|感謝/], ['propose', /作戦.*(提案|案|おすすめ|どう)|(提案|おすすめ).*作戦|次の作戦|どう(動|戦|攻)|何をすべき|どうすれば/], ['planres', /作戦.*(結果|検証|どうだった)|(結果|検証).*作戦|成功|失敗|うまくいっ/], ['past', /過去の相談|これまでの相談|相談履歴|さっきの/], ['search', /検索|探して|さがして|前に.*(話|相談|聞)|いつ.*(話|相談)|について(の)?(相談|話)/], ['basis', /根拠|対象期間|期間は|信頼度|元データ|出典|データの(件数|数)|何件分/], ['high', /高単価|高い料金|高額|大きい乗車|ロング|長距離/], ['kind', /(go|無線|迎車)と手上げ|手上げと(go|無線|迎車)|(go|無線|迎車|手上げ)の傾向|手上げの割合|go の割合/], ['km', /走行距離|実車率|キロ|km/], ['band', /時間帯別|時間帯の傾向|何時が|どの時間|時間帯ごと/], ['history', /過去|傾向|曜日別|これまで|平均的/], ['area', /どこ|エリア|向かう|行く|走る|近く|場所|待機|流す|流し|提案/], ['rest', /休憩|休む|休み|やすむ|やすみ|きゅうけい/], ['count', /空転|迎車|手上げ|てあげ|回数|件数|何件|何回|go|無線|乗車/], ['goal', /目標|ノルマ|あと|残り|いくら|達成|必要|足りない|届く/], ['cool', /クール|時間帯|これから|次|見通し|狙い|1時間|一時間|ペース/], ['status', /戦況|状況|いま|今|調子|どう|同時刻|比べ|平均|曜日|勝って|負けて|遅れ/], ['hello', /こんにちは|こんばんは|おはよう|お疲れ|おつかれ|かんべえ|官兵衛/]];
 function ggNorm(q) { return String(q || '').replace(/[Ａ-Ｚａ-ｚ０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }).replace(/[\s　？?！!。、，,．.]/g, '').toLowerCase(); }
 function ggIntent(q) { var n = ggNorm(q); if (!n) return 'empty'; for (var i = 0; i < GG_INT.length; i++) if (GG_INT[i][1].test(n)) return GG_INT[i][0]; return 'unknown'; }
 function ggHelp() { return ['聞けること：', '・「いまの戦況は？」「目標まで あといくら？」「いまのクールは？」', '・「この曜日の傾向は？」過去の全日報から、曜日別の実績・走行距離・実車率', '・「時間帯別は？」「GOと手上げの傾向は？」「高単価はどこ？」', '・「どこへ向かう？」現在地に近い、過去の実績のある場所（根拠つきの候補）', '・「作戦：第2クールは○○で流す」と話すと記録し、あとで「作戦の結果は？」で、同曜日の同じ時間帯の平均と比べます', '・「根拠は？」対象期間・出番数・件数・除いた件数', '答えは、日報の確定した記録（分析パック）と、この端末の記録だけから作ります。未確定・読み取り不良の項目は使わず、データが無いものは「データなし」と答えます。'];}
@@ -889,7 +895,7 @@ function ggReply(q, C) {
     if (!C.R || C.nowM === null || C.nowM === undefined) return { tag: '作戦', lines: ['いまの累計を計算できないため、作戦を記録できませんでした。'] };
     var dm = /(\d+)\s*(時間|分)/.exec(pm[2]), dur = dm ? (dm[2] === '時間' ? +dm[1] * 60 : +dm[1]) : 60; if (!(dur >= 10 && dur <= 480)) dur = 60;
     var t0 = C.nowM, hh = function (m) { m = m % 1440; return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + (m % 60)).slice(-2); };
-    return { tag: '作戦', save: { id: C.nowS + '#' + t0, day: C.day, t0: t0, dur: dur, text: pm[2].replace(/\s*\d+\s*(時間|分)\s*$/, '').slice(0, 80), base: C.R.todayEx },
+    return { tag: '作戦', save: { id: C.nowS + '#' + t0, day: C.day, wd: (dtParse(C.nowS) ? '日月火水木金土'.charAt(dtParse(C.nowS).getDay()) : ''), band: ggBandNow(C.nowS), place: (C.N && C.N.place ? C.N.place.name : ''), t0: t0, dur: dur, text: pm[2].replace(/\s*\d+\s*(時間|分)\s*$/, '').slice(0, 80), base: C.R.todayEx, result: null },
              lines: ['作戦を記録しました：「' + pm[2].replace(/\s*\d+\s*(時間|分)\s*$/, '').slice(0, 80) + '」', hh(t0) + 'から' + dur + '分間（' + hh(t0 + dur) + 'まで）。開始時点の累計は' + yen(C.R.todayEx) + '円（税抜）です。', '終わったら「作戦の結果は？」と聞いてください。同じ曜日・同じ時間帯の過去の平均と、比べます。'] };
   }
   if (it === 'empty') return { tag: '軍議', lines: ['ご用件をどうぞ。例：「いまの戦況は？」'] };
@@ -1011,6 +1017,31 @@ function ggReply(q, C) {
     if (H.by_town && H.by_town.length) L.push('乗車した町（件数の多い順）：' + H.by_town.slice(0, 5).map(function (t) { return t.name + ' ' + t.n + '件・' + t.days + '日'; }).join('、') + '。');
     L.push('町は乗車地です。件数が少ない町は参考で、需要の予測ではありません。' + bas()); return { tag: '高単価', lines: L };
   }
+  if (it === 'search') {
+    var ws = String(q).replace(/検索|探して|さがして|について|相談|話した|聞いた|した|内容|こと|もの|前に|いつ|過去|の|を|で|は|が|して|ください|[？?。、]/g, ' ').split(/\s+/).filter(function (w) { return w.length >= 1; });
+    if (!ws.length) return { tag: '検索', lines: ['探す言葉を、続けて話してください。例：「渋谷について相談した内容を検索」'] };
+    return { tag: '検索', async: { type: 'search', words: ws }, lines: ['過去の相談（この端末に、ずっと残してあるもの）から、「' + ws.join('」「') + '」を探しています…'] };
+  }
+  if (it === 'propose') {
+    var fin = (C.planEval || []).filter(function (e) { return e.ok !== null && e.ok !== undefined; }), win = function (a) { return a.filter(function (e) { return e.ok; }).length; };
+    L.push('いまの状況：' + (R ? (R.avg === null ? '同時刻の比較は、データなしです。' : '同時刻平均との差は' + sg(R.diff) + 'です。') : '戦況を計算できません。') + (G && G.final && G.final.need ? '最終目標まで、1時間あたり約' + yen(G.final.need) + '円が必要です。' : ''));
+    if (!fin.length) L.push('作戦の成績：検証済みの作戦が、まだありません（データなし）。「作戦：…」と話して記録すると、次回から、成績を提案に使います。');
+    else {
+      var sameB = fin.filter(function (e) { return bn && e.band === bn; });
+      L.push('作戦の成績：' + fin.length + '件中' + win(fin) + '件が、同曜日・同時間帯の平均以上でした。' + (sameB.length ? 'この時間帯（' + bn + '）は、' + sameB.length + '件中' + win(sameB) + '件です。' : ''));
+      var pick = function (ok) { var a = (sameB.length ? sameB : fin).filter(function (e) { return !!e.ok === ok; }); a.sort(function (x, y) { return ok ? (y.gained - y.expected) - (x.gained - x.expected) : (x.gained - x.expected) - (y.gained - y.expected); }); return a[0]; };
+      var g1 = pick(true), b1 = pick(false);
+      if (g1) L.push('平均を上回った作戦の例：「' + g1.text + '」（' + g1.day + '・増加' + yen(g1.gained) + '円／平均' + yen(g1.expected) + '円）。同じ条件で、もう一度試す候補です。');
+      if (b1) L.push('平均を下回った作戦の例：「' + b1.text + '」（' + b1.day + '・増加' + yen(b1.gained) + '円／平均' + yen(b1.expected) + '円）。同じ条件では、見直す候補です。');
+    }
+    if (M) {
+      var hb2 = M.high_fare && M.high_fare.by_band && bn ? M.high_fare.by_band[bn] : null;
+      if (hb2 && hb2.n) L.push('過去の記録：この時間帯（' + bn + '）の高単価（' + yen(M.high_fare.threshold_yen) + '円以上）の乗車は' + hb2.n + '件（平均' + (hb2.avg === null ? '—' : yen(hb2.avg) + '円') + '）。');
+      var wk = M.weekday[wdn]; if (wk && wk.avg_net !== null && wk.shifts) L.push(wdn + '曜の1出番の平均は' + yen(wk.avg_net) + '円（' + wk.net_n + '出番）。');
+    }
+    if (C.LOC && C.N && C.N.items && C.N.items.length) L.push('近くの実績のある場所：' + C.N.items[0].name + '（' + C.N.items[0].km + 'km）。くわしくは「どこへ向かう？」。');
+    L.push('作戦案は、過去の記録にもとづく候補です。効果や乗車を保証するものではありません。' + (M ? bas() : '（過去の記録＝分析パックが、この端末にありません）')); return { tag: '作戦案', lines: L };
+  }
   if (it === 'planres') {
     var pe = C.planEval || []; if (!pe.length) return { tag: '作戦', lines: ['記録した作戦が、ありません。「作戦：第2クールは○○で流す」のように話すと、記録します。'] };
     pe.slice(-3).forEach(function (r) {
@@ -1023,11 +1054,18 @@ function ggReply(q, C) {
   }
   if (it === 'past') {
     var lg = (C.log || []).slice(-5); if (!lg.length) return { tag: '過去の相談', lines: ['この端末に残っている相談は、まだありません。'] };
-    lg.forEach(function (x) { L.push(x.t + '　' + x.q + '（' + x.tag + '）'); }); L.push('残るのは、質問の文と分類だけです（この端末の中だけ・最大100件）。'); return { tag: '過去の相談', lines: L };
+    lg.forEach(function (x) { L.push(x.t + '　' + x.q + '（' + x.tag + '）'); }); return { tag: '過去の相談', async: { type: 'count' }, lines: L };
   }
   return { tag: '軍議', lines: ['「' + String(q).slice(0, 20) + '」は、まだ分かりません。次のように聞いてください：', GG_CHIPS.join('／')] };
 }
 var COMPANY_J = 70000, PERSONAL_J = 84000;
+var GGPLANS = [], GGRECENT = [];                              /* 作戦（検証結果つき）と、直近の相談（画面の中のキャッシュ）。本体は IndexedDB */
+function ggInit() {
+  try { var o = ggMemLoad(); if (!GGPLANS.length) GGPLANS = o.plans.slice(); if (!GGRECENT.length) GGRECENT = o.log.slice(); } catch (e) {}
+  try { ggMigrateOld(); } catch (e) {}
+  ggAll('plans', function (ps) { if (ps.length) { var by = {}; GGPLANS.forEach(function (x) { by[x.id] = x; }); ps.forEach(function (x) { by[x.id] = x; }); GGPLANS = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return a.id < b.id ? -1 : 1; }); } });
+  ggAll('msgs', function (ms) { if (ms.length) { ms.sort(function (a, b) { return a.id < b.id ? -1 : 1; }); GGRECENT = ms.slice(-100).map(function (m) { return { t: m.t, q: m.q, tag: m.tag }; }); } });
+}
 function ggBandNow(nowS) { return typeof bandName === 'function' ? bandName(nowS) : ''; }
 function ggMem() {                                                    /* 長期記憶：同期で届いたもの（新しい方）を優先。無ければ、取り込んだ分析パック。どちらも無ければ null（推測しない） */
   var a = SYGUNGI, b = PACK && PACK.gungi && PACK.gungi.version === 1 ? PACK.gungi : null;
@@ -1039,6 +1077,7 @@ function ggMemSave(m) { try { m.log = m.log.slice(-100); m.plans = m.plans.slice
 function ggPlanEval(pl) {
   /* 作戦の検証：作戦の時間帯（開始〜開始＋分）の税抜営収の増加を、同じ曜日・同じ時間帯の過去の平均（比較に使える出番だけ）と比べる。比べられなければ expected＝null（成否は、データなし） */
   var out = { text: pl.text, day: pl.day, t0: pl.t0, t1: pl.t0 + pl.dur, status: 'done', gained: 0, expected: null, n: 0 };
+  if (pl.result) { out.gained = pl.result.gained; out.expected = pl.result.expected; out.n = pl.result.n; out.fixed = true; return out; }     /* 検証済み：結果を、固定して保存してある */
   try {
     var es = entries(pl.day).filter(function (e) { return !e.deleted; }), lr = []; es.forEach(function (e) { var m = bizMin(e.at); if (m !== null) lr.push(e.kind === 'idle' ? [m, e.fare, 1] : [m, e.fare]); });
     var nowM = pl.day === today() ? bizMin(nowStr()) : 1e9, upto = Math.min(out.t1, nowM); if (nowM < out.t1) out.status = 'wait';
@@ -1054,8 +1093,40 @@ function ggContext() {
   try { C.live = entries(today()).filter(function (e) { return !e.deleted; }); C.G = goalCalc(C.live, C.nowS, GCFG, BRK, goalTargets(), true); } catch (e) {}
   try { C.moving = isMoving(LOC, LOCPREV); } catch (e) {}
   try { C.N = nearbyCalc(LOC, C.nowS, PACK, C.G); } catch (e) {}
-  try { C.nowM = bizMin(C.nowS); var mm = ggMem(); C.M = mm.m; C.mSrc = mm.src; var st = ggMemLoad(); C.log = st.log; C.planEval = st.plans.map(ggPlanEval); } catch (e) {}
+  try {
+    C.nowM = bizMin(C.nowS); var mm = ggMem(); C.M = mm.m; C.mSrc = mm.src; C.log = GGRECENT.slice(-100); C.plans = GGPLANS;
+    C.planEval = GGPLANS.map(function (pl) { var e = ggPlanEval(pl); if (e.status === 'done' && !pl.result) { pl.result = { gained: e.gained, expected: e.expected, n: e.n, ok: e.expected === null ? null : e.gained >= e.expected, at: C.nowS }; ggPut('plans', pl); } e.ok = pl.result ? pl.result.ok : null; e.wd = pl.wd; e.band = pl.band; e.place = pl.place; return e; });
+  } catch (e) {}
   return C;
+}
+
+/* ===== 軍議の長期記憶（②）：相談と作戦を、IndexedDB（'kanbei-gungi'）に、上限なしで残す。端末の中だけ（外には出さない）。検索・件数・書き出し・作戦の成績。
+   msgs＝{id,t,day,wd,band,q,tag,a[]}（質問と答え）／plans＝{id,day,wd,t0,dur,text,base,band,place,result|null}（作戦と、検証した結果）。保存の永続化を、お願いする（iOSが、勝手に消さないように） ===== */
+var GGDB = null, GGDB_FAIL = false;
+function ggDb(cb) {
+  if (GGDB) return cb(GGDB); if (GGDB_FAIL) return cb(null);
+  try {
+    var q = indexedDB.open('kanbei-gungi', 2);
+    q.onupgradeneeded = function () { var d = q.result; if (!d.objectStoreNames.contains('msgs')) { var m = d.createObjectStore('msgs', { keyPath: 'id' }); m.createIndex('day', 'day'); } if (!d.objectStoreNames.contains('plans')) d.createObjectStore('plans', { keyPath: 'id' }); if (!d.objectStoreNames.contains('photos')) d.createObjectStore('photos', { keyPath: 'id' }); };
+    q.onerror = function () { GGDB_FAIL = true; cb(null); }; q.onblocked = function () { cb(null); };
+    q.onsuccess = function () { GGDB = q.result; try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} cb(GGDB); };
+  } catch (e) { GGDB_FAIL = true; cb(null); }
+}
+function ggPut(store, obj, cb) { ggDb(function (d) { if (!d) return cb && cb(false); try { var t = d.transaction(store, 'readwrite'); t.objectStore(store).put(obj); t.oncomplete = function () { cb && cb(true); }; t.onerror = function () { cb && cb(false); }; } catch (e) { cb && cb(false); } }); }
+function ggAll(store, cb) { ggDb(function (d) { if (!d) return cb([]); try { var r = d.transaction(store).objectStore(store).getAll(); r.onsuccess = function () { cb(r.result || []); }; r.onerror = function () { cb([]); }; } catch (e) { cb([]); } }); }
+function ggCount(cb) { ggDb(function (d) { if (!d) return cb(0); try { var r = d.transaction('msgs').objectStore('msgs').count(); r.onsuccess = function () { cb(r.result); }; r.onerror = function () { cb(0); }; } catch (e) { cb(0); } }); }
+function ggNormS(t) { return ggNorm(String(t)).replace(/[ァ-ン]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); }); }
+function ggSearchIn(msgs, words, limit) {
+  /* 検索（純粋）：質問・答え・分類のどれかに、すべての語が含まれるもの。新しい順 */
+  var ws = words.map(ggNormS).filter(function (w) { return w; }); if (!ws.length) return [];
+  var hit = msgs.filter(function (m) { var hay = ggNormS([m.q, m.tag].concat(m.a || []).join(' ')); return ws.every(function (w) { return hay.indexOf(w) >= 0; }); });
+  hit.sort(function (a, b) { return a.id < b.id ? 1 : -1; }); return hit.slice(0, limit || 5);
+}
+function ggMigrateOld() {                                  /* 旧い保存（localStorage の最大100件）を、長期記憶へ移す（一度だけ。元は消さない） */
+  try { if (lsGet('kbt_ggmig') === '1') return; var o = ggMemLoad(), n = 0;
+    o.log.forEach(function (x, i) { ggPut('msgs', { id: String(x.t) + '#old' + i, t: x.t, day: String(x.t).slice(0, 10), wd: '', band: '', q: x.q, tag: x.tag, a: [] }); n++; });
+    o.plans.forEach(function (p) { if (!p.band) p.band = ''; ggPut('plans', Object.assign({ wd: '', place: '', result: null }, p)); });
+    lsSet('kbt_ggmig', '1'); } catch (e) {}
 }
 function ggSpeak(text) {
   try {
@@ -1065,22 +1136,100 @@ function ggSpeak(text) {
     speechSynthesis.speak(u); return true;
   } catch (e) { return false; }
 }
+var GGSEQ = 0;
 function ggAsk(q) {
   q = String(q || '').trim(); var log = $('gglog'); if (!log) return;
   var C0 = ggContext(), r = ggReply(q, C0);
-  try { var st = ggMemLoad(); if (r.save) st.plans.push(r.save); if (q) st.log.push({ t: C0.nowS, q: q.slice(0, 60), tag: r.tag }); ggMemSave(st); } catch (e) {}      /* 質問の文と分類だけ、この端末に残す（答えは残さない・外には出さない） */
+  var stamp0 = C0.nowS + ':' + ('0' + new Date().getSeconds()).slice(-2), msg = { id: stamp0 + '#' + (GGSEQ++), t: C0.nowS, day: C0.day, wd: (dtParse(C0.nowS) ? '日月火水木金土'.charAt(dtParse(C0.nowS).getDay()) : ''), band: ggBandNow(C0.nowS), q: q.slice(0, 200), tag: r.tag, a: r.lines.slice(0, 20) };
+  try { if (q) { GGRECENT.push({ t: msg.t, q: msg.q, tag: msg.tag }); ggPut('msgs', msg); } if (r.save) { GGPLANS.push(r.save); ggPut('plans', r.save); } var st = ggMemLoad(); if (r.save) st.plans.push(r.save); if (q) st.log.push({ t: C0.nowS, q: q.slice(0, 60), tag: r.tag }); ggMemSave(st); } catch (e) {}      /* 質問と答えを、この端末に、ずっと残す（上限なし・外には出さない）。IndexedDBが使えない時は、旧い保存（最大100件）が、予備 */
   var qd = document.createElement('div'); qd.className = 'ggq'; qd.textContent = q || '（入力なし）';
   var ad = document.createElement('div'); ad.className = 'gga'; var t = document.createElement('span'); t.className = 'gt'; t.textContent = '官兵衛・' + r.tag; ad.appendChild(t);
   r.lines.forEach(function (l) { var p = document.createElement('p'); p.textContent = l; ad.appendChild(p); });
   log.appendChild(qd); log.appendChild(ad);
   while (log.children.length > 12) log.removeChild(log.firstChild);                        /* 画面の中だけ（保存しない）。古いものから消す */
   try { ad.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+  if (r.async && r.async.type === 'search') ggAll('msgs', function (all) {
+    var hit = ggSearchIn(all.filter(function (m) { return m.id !== msg.id; }), r.async.words, 5), add = function (t) { var p = document.createElement('p'); p.textContent = t; ad.appendChild(p); };
+    add(hit.length ? '見つかった相談（新しい順・全部で' + hit.length + '件まで）：' : '見つかりませんでした（保存している相談は' + all.length + '件）。');
+    hit.forEach(function (m) { add(m.t + '　「' + m.q + '」（' + m.tag + '）' + ((m.a && m.a[0]) ? '→ ' + String(m.a[0]).slice(0, 60) : '')); });
+  });
+  if (r.async && r.async.type === 'count') ggCount(function (n) { var p = document.createElement('p'); p.textContent = 'この端末に、ずっと残してある相談は、全部で' + n + '件です（質問と答え・上限なし。外には出しません）。'; ad.appendChild(p); });
   var sp = $('ggspk'); if (sp && sp.checked) ggSpeak(r.lines.join('。'));
 }
+
+/* ===== ③ 会話・音声・写真・AI連携の土台（2026-11-30）：いまは、この端末の中だけで動く部分だけ有効。外部のAIへの送信は、ありません（承認と設定が揃うまで、送る道を持たない）。
+   ・会話モード：iPhoneの音声認識（webkitSpeechRecognition）が使える環境でだけ動く。使えない時は、キーボードの🎤（標準の音声入力）。読み上げは、端末の読み上げ機能。
+   ・写真：この端末（IndexedDB）に、保存する。すぐにできる分析は、端末の中の簡易チェック（暗い・明るすぎ・ぼやけ）だけ。文字の読み取り・内容の理解は、AI連携の後。
+   ・AI連携：送る内容を、先に、組み立てて見せる（送らない）。住所・1件ごとの乗車・位置・写真は、入れない。 ===== */
+var GG_AI = { enabled: false, endpoint: '' };                  /* 既定は無効。有効にするのは、ヤナさんの承認の後（課金・外部送信を伴うため） */
+function ggAiPayload(q, C) {
+  /* 外部のAIへ送る内容（見せるだけ）：質問の文＋集計だけ。個人を特定できる情報・1件ごとの記録・位置・写真は、入れない */
+  var M = C.M, p = { question: String(q || '').slice(0, 300), now: { weekday: C.nowS ? '日月火水木金土'.charAt((dtParse(C.nowS) || new Date()).getDay()) : '', time: String(C.nowS || '').slice(-5) } };
+  if (C.R) p.today = { net_yen: C.R.todayEx, same_time_avg_yen: C.R.avg, diff_yen: C.R.diff, n_peers: C.R.nUsed, goals: { company: C.R.tg.company, personal: C.R.tg.personal } };
+  if (M) p.memory = { coverage: M.coverage, weekday: M.weekday, kind: M.kind, high_fare: M.high_fare };
+  p.plans = (C.planEval || []).filter(function (e) { return e.ok !== null && e.ok !== undefined; }).slice(-10).map(function (e) { return { weekday: e.wd, band: e.band, ok: !!e.ok, gained: e.gained, expected: e.expected }; });
+  return p;
+}
+function ggImageQuality(img) {
+  /* 端末の中の簡易チェック（AIではない）：明るさ・コントラスト・ぼやけ。日報の写真が、読み取れる状態かの目安 */
+  var w = 256, h = Math.max(1, Math.round(256 * img.naturalHeight / img.naturalWidth)), c = document.createElement('canvas'); c.width = w; c.height = h;
+  var x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h); var d = x.getImageData(0, 0, w, h).data, g = new Float32Array(w * h), sum = 0, n = w * h;
+  for (var i = 0; i < n; i++) { g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]; sum += g[i]; }
+  var mean = sum / n, v = 0, lap = 0, lc = 0; for (i = 0; i < n; i++) v += (g[i] - mean) * (g[i] - mean);
+  for (var yy = 1; yy < h - 1; yy++) for (var xx = 1; xx < w - 1; xx++) { var k = yy * w + xx, l = 4 * g[k] - g[k - 1] - g[k + 1] - g[k - w] - g[k + w]; lap += l * l; lc++; }
+  var out = { brightness: Math.round(mean), contrast: Math.round(Math.sqrt(v / n)), sharpness: Math.round(lap / lc), w: img.naturalWidth, h: img.naturalHeight }, msg = [];
+  if (mean < 70) msg.push('暗いです'); if (mean > 220) msg.push('明るすぎます'); if (out.contrast < 30) msg.push('コントラストが低いです'); if (out.sharpness < 40) msg.push('ぼやけています');
+  out.verdict = msg.length ? msg.join('・') + '。撮り直すと、読み取りやすくなります' : '明るさ・コントラスト・ピントは、問題なさそうです'; return out;
+}
+function ggAddBubble(cls, nodes) { var log = $('gglog'); if (!log) return null; var d = document.createElement('div'); d.className = cls; nodes.forEach(function (n) { d.appendChild(n); }); log.appendChild(d); try { d.scrollIntoView({ block: 'nearest' }); } catch (e) {} return d; }
+function ggTxt(t, tag) { var p = document.createElement(tag || 'p'); p.textContent = t; return p; }
+(function () {
+  var st = function (t) { var e = $('ggstate'); if (e) e.textContent = t; };
+  $('ggphoto').onclick = function () { $('ggphotof').click(); };
+  $('ggphotof').onchange = function () {
+    var f = this.files[0], inp = this; if (!f) return; if (f.size > 25 * 1024 * 1024) { st('写真が大きすぎます（25MBまで）'); inp.value = ''; return; }
+    var url = URL.createObjectURL(f), im = new Image();
+    im.onload = function () {
+      var q = null; try { q = ggImageQuality(im); } catch (e) {}
+      var id = nowStr() + ':' + ('0' + new Date().getSeconds()).slice(-2) + '#p' + (GGSEQ++);
+      var fr = new FileReader();                                        /* 画像は ArrayBuffer で保存する（原本日報と同じ。BlobをIndexedDBに直接入れる方式は、iPhoneで不安定なため） */
+      fr.onload = function () { ggPut('photos', { id: id, t: nowStr(), day: today(), name: f.name || '', type: f.type || 'image/jpeg', size: f.size, buf: fr.result, quality: q }, function (ok) { st(ok ? '写真を、この端末の中に保存しました（外には出しません）' : '保存できませんでした（端末の空きを確認してください）'); }); };
+      fr.onerror = function () { st('写真を読み込めませんでした'); }; fr.readAsArrayBuffer(f);
+      var th = document.createElement('img'); th.className = 'ggthumb'; th.src = url; th.alt = '添付した写真';
+      ggAddBubble('ggq', [ggTxt('📷 写真を添付しました'), th]);
+      ggAddBubble('gga', [Object.assign(ggTxt('官兵衛・写真', 'span'), { className: 'gt' }), ggTxt(q ? '端末の中の簡易チェック：' + q.verdict + '（明るさ' + q.brightness + '・ピント' + q.sharpness + '）。' : '簡易チェックは、できませんでした。'), ggTxt('写真の文字の読み取り・内容の分析は、AI連携を有効にした後に使えます。いまは、保存と簡易チェックだけです（送信しません）。')]);
+    };
+    im.onerror = function () { st('写真として読み込めませんでした'); }; im.src = url; inp.value = '';
+  };
+  $('ggexp').onclick = function () {
+    ggAll('msgs', function (ms) { ggAll('plans', function (ps) { ggAll('photos', function (ph) {
+      var txt = JSON.stringify({ kind: 'kanbei-gungi-export', v: 1, exported: nowStr(), msgs: ms, plans: ps, photos: ph.map(function (p) { return { id: p.id, t: p.t, day: p.day, name: p.name, size: p.size, quality: p.quality }; }) });
+      deliver('官兵衛軍議_記録_' + stamp() + '.json', txt, 'application/json'); st('相談' + ms.length + '件・作戦' + ps.length + '件・写真' + ph.length + '枚の記録（写真の中身は含みません）を書き出しました'); }); }); });
+  };
+  $('ggai').onclick = function () {
+    var C = ggContext(), p = ggAiPayload($('ggq').value || '（質問）', C), t = JSON.stringify(p);
+    ggAddBubble('gga', [Object.assign(ggTxt('官兵衛・AI連携（確認のみ）', 'span'), { className: 'gt' }), ggTxt(GG_AI.enabled ? 'AI連携：有効' : 'AI連携は、無効です。何も送信していません。有効にした場合に送る内容は、次のとおりです（' + t.length + '文字）。'), ggTxt('入る：質問の文・今日の累計と同時刻平均・集計（曜日別・GO/手上げ・高単価の時間帯と町）・作戦の成績。入らない：住所・1件ごとの乗車・位置・写真・お名前。'), ggTxt(t.slice(0, 600) + (t.length > 600 ? '…' : ''))]);
+  };
+  var rec = null, on = false;
+  $('ggvoice').onclick = function () {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition, b = $('ggvoice');
+    if (on) { on = false; b.classList.remove('on'); b.textContent = '🎤 会話モード'; try { rec && rec.stop(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {} st('会話モードを終了しました'); return; }
+    if (!SR) { st('このiPhoneの環境では、アプリ内の音声認識を使えません。キーボードの🎤（音声入力）を使ってください。読み上げは、「答えを読み上げる」で使えます'); return; }
+    on = true; b.classList.add('on'); b.textContent = '🎤 会話中（タップで終了）'; $('ggspk').checked = true; st('話しかけてください。停車中にお使いください');
+    var go = function () {
+      if (!on) return; rec = new SR(); rec.lang = 'ja-JP'; rec.interimResults = false; rec.continuous = false;
+      rec.onresult = function (e) { var t = e.results[0] && e.results[0][0] ? e.results[0][0].transcript : ''; if (t) { try { rec.stop(); } catch (x) {} ggAsk(t); } };
+      rec.onerror = function (e) { if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) { on = false; b.classList.remove('on'); b.textContent = '🎤 会話モード'; st('マイクの許可がありません。設定でマイクを許可するか、キーボードの🎤を使ってください'); } };
+      rec.onend = function () { if (on) setTimeout(go, speechSynthesis && speechSynthesis.speaking ? 1500 : 400); };
+      try { rec.start(); } catch (e) {}
+    }; go();
+  };
+})();
 (function () {
   var box = $('ggchips'); if (!box) return;
   GG_CHIPS.forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.textContent = c.replace(/？$/, ''); b.onclick = function () { ggAsk(c); }; box.appendChild(b); });
   $('ggform').onsubmit = function (e) { e.preventDefault(); var i = $('ggq'); ggAsk(i.value); i.value = ''; return false; };
+  ggInit();
   var sp = $('ggspk'); try { sp.checked = lsGet('kbt_ggspk') === '1'; } catch (e) {} sp.onchange = function () { try { lsSet('kbt_ggspk', sp.checked ? '1' : '0'); } catch (e) {} if (!sp.checked && window.speechSynthesis) speechSynthesis.cancel(); };
 })();
 function locUpdate() {
@@ -1874,7 +2023,7 @@ $('synow').onclick = function () { if (!SY.keys) { syMsg('鍵が、まだ入っ�
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') syncCheck(false); });
 window.addEventListener('online', function () { syncCheck(false); });
 window.addEventListener('resize', navMeasure);
-</script><div id="bver" style="position:fixed;left:0;right:0;top:var(--sat,0px);height:14px;padding-right:6px;box-sizing:border-box;text-align:right;background:#061552;z-index:99;font:11px/14px -apple-system,sans-serif;color:rgba(255,226,122,.9);pointer-events:none">試験版 V84</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
+</script><div id="bver" style="position:fixed;left:0;right:0;top:var(--sat,0px);height:14px;padding-right:6px;box-sizing:border-box;text-align:right;background:#061552;z-index:99;font:11px/14px -apple-system,sans-serif;color:rgba(255,226,122,.9);pointer-events:none">試験版 V85</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
 function inset(side){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding-'+side+':env(safe-area-inset-'+side+')';document.body.appendChild(d);var k='padding'+side.charAt(0).toUpperCase()+side.slice(1),v=parseFloat(getComputedStyle(d)[k])||0;d.parentNode.removeChild(d);return v}
 function unit(u){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;height:'+u;document.body.appendChild(d);var v=Math.round(d.getBoundingClientRect().height);d.parentNode.removeChild(d);return v}
 function mm(q){try{return matchMedia(q).matches?'○':'×'}catch(e){return '?'}}
