@@ -254,15 +254,15 @@ html[data-v3on]{--bg0:#15171b;--bg1:#101216;--m0:#2e78ea;--m1:#1a4aa6;--m2:#0f2f
 html[data-v3on].im{background:var(--bg0)!important}
 html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg){background:linear-gradient(180deg,#1b1e24,#121418)!important;color:#fff}
 html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg)::before,html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg)::after{display:none!important}
-html[data-v3on] .v3hero{position:relative;height:104px;margin:0 -14px;overflow:hidden;background:linear-gradient(180deg,#0a1226,#1a2540);border-radius:0 0 18px 18px}
-html[data-v3on] .v3hero .v3face{position:absolute;left:0;top:0;bottom:0;width:42%;background:var(--face) 60% 40%/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,#000 60%,transparent);mask-image:linear-gradient(90deg,#000 60%,transparent)}
-html[data-v3on] .v3hero .v3nm{position:absolute;left:36%;right:104px;top:8px;text-align:center;color:#fff}
+html[data-v3on] .v3hero{position:relative;height:128px;margin:0 -14px;overflow:hidden;background:linear-gradient(180deg,#0a1226,#1a2540);border-radius:0 0 18px 18px}
+html[data-v3on] .v3hero .v3face{position:absolute;left:0;top:0;bottom:0;width:136px;background:var(--face) 50% 30%/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent)}
+html[data-v3on] .v3hero .v3nm{position:absolute;left:128px;right:92px;top:12px;text-align:center;color:#fff}
 html[data-v3on] .v3hero .v3nm small{display:block;font:800 13px/1.3 -apple-system,"Hiragino Sans",sans-serif;letter-spacing:.06em;text-shadow:0 1px 3px #000}
-html[data-v3on] .v3hero .v3nm b{display:block;font:900 36px/1.05 -apple-system,"Hiragino Sans",sans-serif;color:var(--gold);letter-spacing:.04em;text-shadow:0 2px 0 #7a5200,0 3px 8px rgba(0,0,0,.7)}
+html[data-v3on] .v3hero .v3nm b{display:block;font:900 44px/1.05 -apple-system,"Hiragino Sans",sans-serif;color:var(--gold);letter-spacing:.04em;text-shadow:0 2px 0 #7a5200,0 3px 8px rgba(0,0,0,.7)}
 html[data-v3on] .v3hero .v3nm i{display:block;font:700 11px/1.4 -apple-system,"Hiragino Sans",sans-serif;font-style:normal;letter-spacing:.1em;text-shadow:0 1px 3px #000}
-html[data-v3on] .v3hero .v3kamon{position:absolute;right:50px;top:8px;width:40px;height:40px;border-radius:50%;background:#fff var(--kamon) center/cover no-repeat;box-shadow:0 0 0 2px var(--gold)}
-html[data-v3on] .v3hero .v3moon{position:absolute;right:30px;top:52px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff,#cfe2ff 60%,#8aa8e0);box-shadow:0 0 10px rgba(190,215,255,.6)}
-html[data-v3on] .v3hero .v3castle{position:absolute;right:2px;bottom:0;width:108px;height:60px;background:var(--v3castle) center/contain no-repeat}
+html[data-v3on] .v3hero .v3kamon{position:absolute;right:46px;top:10px;width:44px;height:44px;border-radius:50%;background:#fff var(--kamon) center/cover no-repeat;box-shadow:0 0 0 2px var(--gold)}
+html[data-v3on] .v3hero .v3moon{position:absolute;right:24px;top:66px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff,#cfe2ff 60%,#8aa8e0);box-shadow:0 0 10px rgba(190,215,255,.6)}
+html[data-v3on] .v3hero .v3castle{position:absolute;right:0;bottom:0;width:124px;height:70px;background:var(--v3castle) center/contain no-repeat}
 html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb{position:relative;display:flex;align-items:center;justify-content:flex-start;height:44px;min-height:44px;margin:-20px -14px 12px;padding:0 0 0 14px;background:none!important;border:0!important;box-shadow:none!important;z-index:2}
 html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb::before{content:"";position:absolute;left:0;top:0;bottom:0;width:78%;max-width:300px;border-bottom:3px solid var(--gold);background:linear-gradient(180deg,var(--m0),var(--m1));clip-path:polygon(0 0,calc(100% - 20px) 0,100% 100%,0 100%)}
 html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb>*{position:relative;z-index:1}
@@ -759,8 +759,44 @@ function paceBoxHtml() {                                       /* 戦況の中�
   if (R.avg !== null) H += '<div class="skrow sub2"><span>同時刻との差額</span><b class="' + (R.diff >= 0 ? 'pos' : 'neg') + '">' + sg(R.diff) + '</b></div>' + (R.refOnly ? '<div class="sknote" style="margin:0">' + paceRefBadge(R.nUsed) + (R.elapsed ? '出庫からの経過時間で揃えた参考値' : '') + '</div>' : '');
   return H + paceCoolTable(R);
 }
+
+function paceBoxV3() {
+  /* 新デザイン（v3）の営業状況：①累計・会社目標・個人目標の横3列 ②現在のクールの横長パネル ③同曜日・同時刻・クール別の比較表 ④目標残額の横並び ⑤詳しい内訳（折りたたみ）。数字・計算は、paceCurrent() の値そのまま（見本の数値・項目は使わない） */
+  var R = null; try { R = paceCurrent(); } catch (e) {}
+  if (!R) return '<div class="sknote" style="margin:0">戦況を計算できませんでした</div>';
+  var T = R.tg, cn = T.company - R.todayEx, pn = T.personal - R.todayEx, lvl = R.verdict.level, cur = R.before ? -1 : paceCoolIdx(R.nowM);
+  var lv = { before: '営業開始前', good: '同時刻平均を上回る', even: '同時刻平均と同じ', bad: '同時刻平均を下回る', none: '' }[lvl];
+  var SPAN = ['7:00〜13:00', '13:00〜18:00', '18:00〜22:00', '22:00〜翌3:00'];
+  var H = '<div class="skh"><span>' + esc(R.wd) + '曜 ' + esc(nowStr().slice(-5)) + (R.before ? '・営業開始前' : '・第' + (cur + 1) + 'クール') + '</span><b class="' + (lvl === 'good' ? 'pos' : (lvl === 'bad' ? 'neg' : 'skmute')) + '">' + esc(lv) + '</b></div>';
+  H += '<div class="v3t3"><div class="v3t b"><span>本日の累計（税抜）</span><b>' + yen(R.todayEx) + '<small>円</small></b></div><div class="v3t g"><span>会社目標（税抜）</span><b>' + yen(T.company) + '<small>円</small></b></div><div class="v3t w"><span>個人目標（税抜）</span><b>' + yen(T.personal) + '<small>円</small></b></div></div>';
+  if (cur >= 0) { var c = R.coolRows[cur];
+    H += '<div class="v3cur"><div class="cn"><small>現在のクール</small><b>第' + (cur + 1) + 'クール<i class="now">いま</i></b><small>' + SPAN[cur] + '</small></div><div><small>クール目標（個人）</small><b>' + (c.target === null ? '—' : yen(c.target)) + '<small>円</small></b></div><div><small>クール実績</small><b>' + (c.today === null ? '—' : yen(c.today)) + '<small>円</small></b></div></div>'; }
+  else H += '<div class="sknote">営業開始前です（開始予定 ' + esc(GCFG.start) + '）。比較と遅れの判定は、営業開始後に行います。</div>';
+  H += '<div class="v3h">同曜日・同時刻の比較<small>' + esc(R.wd) + '曜の平均' + (R.avg !== null ? '（' + R.nUsed + '出番）' : '') + (cur >= 0 ? '・' + esc(nowStr().slice(-5)) + '時点' : '') + '</small></div>';
+  var dcell = function (v) { return v === null ? '—' : '<span class="' + (v > 0 ? 'pos' : (v < 0 ? 'neg' : '')) + '">' + (v > 0 ? '+' : (v < 0 ? '−' : '±')) + yen(Math.abs(v)) + '</span>'; };
+  H += '<table class="skt v3tb"><tr><th>項目</th><th>本日</th><th>' + esc(R.wd) + '曜平均</th><th>差</th></tr>';
+  H += '<tr class="tot"><td class="lb">累計（同時刻まで）</td><td class="wh">' + yen(R.todayEx) + '</td><td class="skavg">' + (R.avg === null ? 'データなし' : yen(R.avg)) + '</td><td>' + (R.avg === null ? '—' : dcell(R.diff)) + '</td></tr>';
+  R.coolRows.forEach(function (c, i) {
+    var done = cur < 0 ? false : i < cur, d = (done && c.today !== null && c.avg !== null) ? c.today - c.avg : null;
+    H += '<tr' + (i === cur ? ' class="cur"' : '') + '><td class="lb">第' + (i + 1) + 'クール' + (i === cur ? '<small class="now">いま</small>' : '') + '<small>' + SPAN[i] + '</small></td><td class="wh">' + (c.today === null ? '—' : yen(c.today)) + '</td><td class="skavg">' + (c.avg === null ? '—' : yen(c.avg)) + '</td><td>' + dcell(d) + '</td></tr>';
+  });
+  H += '</table>' + (R.nUsed <= 2 ? '<div class="sknote">' + esc(R.wd) + '曜の平均は、' + (R.nUsed === 0 ? '比べられる出番がなく、数字を補いません（<b>データなし</b>）' : '<b>参考</b>（比べられる出番が' + R.nUsed + '件）') + '。</div>' : '');
+  H += '<div class="v3rem"><h4>目標残額（税抜）</h4><div class="two"><div><small>会社目標まで</small><b>' + (cn <= 0 ? '達成' : 'あと<em>' + yen(cn) + '</em>円') + '</b></div><div><small>個人目標まで</small><b>' + (pn <= 0 ? '達成' : 'あと<em>' + yen(pn) + '</em>円') + '</b></div></div></div>';
+  if (lvl !== 'before') {
+    var dayTo = R.dayAvg ? R.dayAvg.avg - R.todayEx : null, ex = []; for (var k in R.excluded) if (R.excluded[k]) ex.push(k + ' ' + R.excluded[k] + '件');
+    H += '<details class="v3more"><summary>詳しい内訳（1出番平均・最高／最低・クール別の個人目標・参考値）</summary>';
+    H += '<div class="skrow"><span>' + esc(R.wd) + '曜の1出番平均' + (R.dayAvg ? '（' + R.dayAvg.n + '出番）' : '') + '</span><b class="skavg">' + (R.dayAvg ? yen(R.dayAvg.avg) + '円' : 'データなし') + '</b></div>';
+    if (R.dayAvg) H += '<div class="skrow sub2"><span>その平均まで</span><b>' + (dayTo <= 0 ? '超えています（' + sg(-dayTo) + '円）' : 'あと' + yen(dayTo) + '円') + '</b></div>';
+    if (R.avg !== null) H += '<div class="skrow"><span>同時刻の最高／最低</span><b>' + yen(R.best) + '円／' + yen(R.worst) + '円</b></div>';
+    H += '<div class="skrow"><span>参考値（時間按分・正式な目標ではありません）</span><b>' + yen(T.companyRef) + '円</b></div>';
+    H += '<div class="sknote">比較対象：同じ' + esc(R.wd) + '曜日 ' + R.nUsed + '出番' + (R.refOnly ? '（参考）' : '') + (ex.length ? '／使わなかった出番：' + esc(ex.join('、')) : '') + '</div>' + paceCoolTable(R) + '</details>';
+    H += '<div class="v3vd"><b>官兵衛の戦況判断</b><span>' + esc(R.verdict.text) + '</span></div>';
+  }
+  return H;
+}
+function paceBoxAny() { return document.documentElement.hasAttribute('data-v3on') ? paceBoxV3() : paceBoxHtml(); }
 function renderPaceBox() {                                      /* 本体（隠し領域）と、営業状況の画面（枠の中）の、両方を更新 */
-  var h = paceBoxHtml(), b = $('pacebox'); if (b) b.innerHTML = h;
+  var h = paceBoxAny(), b = $('pacebox'); if (b) b.innerHTML = h;
   try { var d = $('hf').contentDocument; if (d) [].forEach.call(d.querySelectorAll('.kb-pace'), function (el) { el.innerHTML = h; }); } catch (e) {}
 }
 function paceHtml() {                                         /* 売上目標の詳しい画面：比率・達成率・時間単価は、出さない（残額と、平均との差額だけ）。金額は、すべて税抜 */
@@ -1551,7 +1587,7 @@ function liveStats() {
   return o;
 }
 function liveHtml(kindKey) {
-  if (kindKey === 'pace') return '<h3>リアルタイム戦況</h3><div class="plate kb-pace" id="pacebox" data-open="gl" role="link" tabindex="0" aria-label="戦況（タップで詳細）" style="cursor:pointer">' + paceBoxHtml() + '</div><a class="kb-ov kb-lk" href="#" data-ov="gl"><h3>今日の売上目標（クール別）</h3><div class="sm">クールごとの目標と実績・必要な売上・休憩</div><span class="go">詳細 ▶</span></a><a class="kb-ov kb-lk" href="#" data-ov="nb"><h3>近くの実績</h3><div class="sm">現在地に近い、過去の実績のある場所</div><span class="go">詳細 ▶</span></a>';
+  if (kindKey === 'pace') return '<h3>リアルタイム戦況</h3><div class="plate kb-pace" id="pacebox" data-open="gl" role="link" tabindex="0" aria-label="戦況（タップで詳細）" style="cursor:pointer">' + paceBoxAny() + '</div><a class="kb-ov kb-lk" href="#" data-ov="gl"><h3>今日の売上目標（クール別）</h3><div class="sm">クールごとの目標と実績・必要な売上・休憩</div><span class="go">詳細 ▶</span></a><a class="kb-ov kb-lk" href="#" data-ov="nb"><h3>近くの実績</h3><div class="sm">現在地に近い、過去の実績のある場所</div><span class="go">詳細 ▶</span></a>';
   var o = liveStats(), h = '<h3>' + (kindKey === 'list' ? '本日の入力（iPhone・暫定）' : (kindKey === 'cool' ? '本日のクール別（iPhone・暫定）' : '本日の営業（iPhone・暫定）')) + '</h3>';
   function kv(a, b, c) { return '<div class="kv"><span>' + a + '</span><b' + (c ? ' class="' + c + '"' : '') + '>' + b + '</b></div>'; }
   if (kindKey === 'sum') {
@@ -2216,7 +2252,7 @@ $('synow').onclick = function () { if (!SY.keys) { syMsg('鍵が、まだ入っ�
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') syncCheck(false); });
 window.addEventListener('online', function () { syncCheck(false); });
 window.addEventListener('resize', navMeasure);
-</script><div id="bver" style="position:fixed;left:0;right:0;top:var(--sat,0px);height:14px;padding-right:6px;box-sizing:border-box;text-align:right;background:#061552;z-index:99;font:11px/14px -apple-system,sans-serif;color:rgba(255,226,122,.9);pointer-events:none">試験版 V105｜D＝向きの固定なし</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
+</script><div id="bver" style="position:fixed;left:0;right:0;top:var(--sat,0px);height:14px;padding-right:6px;box-sizing:border-box;text-align:right;background:#061552;z-index:99;font:11px/14px -apple-system,sans-serif;color:rgba(255,226,122,.9);pointer-events:none">試験版 V106｜D＝向きの固定なし</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
 function inset(side){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding-'+side+':env(safe-area-inset-'+side+')';document.body.appendChild(d);var k='padding'+side.charAt(0).toUpperCase()+side.slice(1),v=parseFloat(getComputedStyle(d)[k])||0;d.parentNode.removeChild(d);return v}
 function unit(u){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;height:'+u;document.body.appendChild(d);var v=Math.round(d.getBoundingClientRect().height);d.parentNode.removeChild(d);return v}
 function mm(q){try{return matchMedia(q).matches?'○':'×'}catch(e){return '?'}}
