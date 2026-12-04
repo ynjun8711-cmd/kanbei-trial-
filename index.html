@@ -178,7 +178,7 @@ header.hb .ttl{font-size:34px;letter-spacing:.06em}
 body>#hf{position:fixed;left:0;top:var(--sat);width:100%;height:calc(100% - var(--sat) - var(--sabu) + var(--vfix));border:0;background:#061552;z-index:0}
 html.hm,html.im{background:#051446!important}
 html.hm::before,html.im::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--sat);background:#0a2a86;z-index:60;pointer-events:none}
-#kbwarn{display:none;position:fixed;left:8px;right:8px;top:calc(var(--sat) + 4px);z-index:90;background:rgba(176,32,32,.96);color:#fff;border:1.5px solid #ffd34f;border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.4;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+#kbwarn{display:none;position:fixed;left:10px;right:10px;bottom:calc(var(--navh,72px) + 6px);z-index:90;background:rgba(176,32,32,.96);color:#fff;border:1.5px solid #ffd34f;border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.4;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 html.hm::after,html.im::after{content:"";position:fixed;left:0;right:0;bottom:calc(0px - var(--vfix));height:var(--sabu);background:#051446;z-index:60;pointer-events:none}
 .hpage>*:not(#ov){position:relative;z-index:1}
 html.hm body,html.im body{padding:0;min-height:0;overflow:hidden}
@@ -1452,7 +1452,7 @@ function syWarn() {
   try {
     var e = $('kbwarn'), st = syState(), t = '';
     if (!SY.hasHome) st = 'ok';
-    if (st === 'blocked') t = '⚠ Macの画面更新が止まっています（デザイン検査の承認待ち）。画面は ' + genFmt(SY.gen) + ' 版のままです';
+    if (st === 'blocked') t = '⚠ Macの画面更新が止まっています（承認待ち）。画面は ' + genFmt(SY.gen).replace('（日本時間）','') + ' 版のまま';
     else if (st === 'stale') t = '⚠ Macからの更新が止まっている可能性があります。最後の確認：' + macFmt(SY.mac.chk);
     else if (st === 'old') t = '⚠ 画面データが古いままです（' + genFmt(SY.gen) + ' 版）。Macの状態は不明です';
     if (!e) return;
@@ -2146,7 +2146,7 @@ $('synow').onclick = function () { if (!SY.keys) { syMsg('鍵が、まだ入っ�
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') syncCheck(false); });
 window.addEventListener('online', function () { syncCheck(false); });
 window.addEventListener('resize', navMeasure);
-</script><div id="bver" style="position:fixed;left:0;right:0;top:var(--sat,0px);height:14px;padding-right:6px;box-sizing:border-box;text-align:right;background:#061552;z-index:99;font:11px/14px -apple-system,sans-serif;color:rgba(255,226,122,.9);pointer-events:none">試験版 V92</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
+</script><div id="bver" style="position:fixed;left:0;right:0;top:var(--sat,0px);height:14px;padding-right:6px;box-sizing:border-box;text-align:right;background:#061552;z-index:99;font:11px/14px -apple-system,sans-serif;color:rgba(255,226,122,.9);pointer-events:none">試験版 V93</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
 function inset(side){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding-'+side+':env(safe-area-inset-'+side+')';document.body.appendChild(d);var k='padding'+side.charAt(0).toUpperCase()+side.slice(1),v=parseFloat(getComputedStyle(d)[k])||0;d.parentNode.removeChild(d);return v}
 function unit(u){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;height:'+u;document.body.appendChild(d);var v=Math.round(d.getBoundingClientRect().height);d.parentNode.removeChild(d);return v}
 function mm(q){try{return matchMedia(q).matches?'○':'×'}catch(e){return '?'}}
