@@ -178,6 +178,7 @@ header.hb .ttl{font-size:34px;letter-spacing:.06em}
 body>#hf{position:fixed;left:0;top:var(--sat);width:100%;height:calc(100% - var(--sat) - var(--sabu) + var(--vfix));border:0;background:#061552;z-index:0}
 html.hm,html.im{background:#051446!important}
 html.hm::before,html.im::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--sat);background:#0a2a86;z-index:60;pointer-events:none}
+#kbwarn{display:none;position:fixed;left:8px;right:8px;top:calc(var(--sat) + 4px);z-index:90;background:rgba(176,32,32,.96);color:#fff;border:1.5px solid #ffd34f;border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.4;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 html.hm::after,html.im::after{content:"";position:fixed;left:0;right:0;bottom:calc(0px - var(--vfix));height:var(--sabu);background:#051446;z-index:60;pointer-events:none}
 .hpage>*:not(#ov){position:relative;z-index:1}
 html.hm body,html.im body{padding:0;min-height:0;overflow:hidden}
@@ -246,6 +247,7 @@ html.im body header.hb .emb{position:absolute!important;left:calc(50% - 119px)!i
 html.im body header.hb .ttl.bt{height:34px!important;margin:0 0 0 38px!important;background-position:center!important;max-width:150px!important}
 html.im body header.hb .ibk{position:absolute!important;left:8px!important;top:50%!important;transform:translateY(-50%)!important}
 </style></head><body>
+<div id="kbwarn" role="alert" onclick="SY.warnHide = SY.warnT; this.style.display = 'none';"></div>
 <div id="hbk"><a id="hbkb" href="#" role="button" aria-label="戻る">← 戻る</a><span id="hbke"></span><span id="hbkt"></span></div>
 <iframe id="hf" sandbox="allow-same-origin allow-scripts" title="戦略分析官" hidden></iframe><div id="sp"></div>
 <div id="iv">
@@ -1431,6 +1433,33 @@ function genFmt(g) {
     return p.year + '年' + p.month + '月' + p.day + '日 ' + p.hour + ':' + p.minute + '（日本時間）';
   } catch (e) { return '不明'; }
 }
+function macFmt(g) { return genFmt(g); }
+function syState() {
+  /* 同期の状態：'blocked'（Macの画面更新が、デザイン検査で止まっている）／'stale'（Macからの確認が、長く無い）／'old'（Macの状態が不明で、画面データが古い）／'ok' */
+  var now = Date.now(), m = SY.mac || null, gen = Date.parse(SY.gen), chk = m && m.chk ? Date.parse(m.chk) : NaN;
+  if (m && m.blk) return 'blocked';
+  if (!isNaN(chk) && now - chk > 36 * 3600e3) return 'stale';
+  if (isNaN(chk) && !isNaN(gen) && now - gen > 72 * 3600e3) return 'old';
+  return 'ok';
+}
+function syLine(upd) {
+  var m = SY.mac || null, t = (upd ? '更新しました' : '最新です') + '｜画面データ：' + genFmt(SY.gen);
+  if (m && m.chk) t += '｜Mac確認：' + macFmt(m.chk);
+  return t + '｜版 ' + SY.seq;
+}
+function syWarn() {
+  /* 止まっている時だけ、画面の上に、赤い帯で知らせる（タップで、その回だけ閉じる）。正常な時は、出さない。最終更新日時は、同期の画面・診断で、いつでも確認できる */
+  try {
+    var e = $('kbwarn'), st = syState(), t = '';
+    if (!SY.hasHome) st = 'ok';
+    if (st === 'blocked') t = '⚠ Macの画面更新が止まっています（デザイン検査の承認待ち）。画面は ' + genFmt(SY.gen) + ' 版のままです';
+    else if (st === 'stale') t = '⚠ Macからの更新が止まっている可能性があります。最後の確認：' + macFmt(SY.mac.chk);
+    else if (st === 'old') t = '⚠ 画面データが古いままです（' + genFmt(SY.gen) + ' 版）。Macの状態は不明です';
+    if (!e) return;
+    if (!t || SY.warnHide === t) { e.style.display = 'none'; return; }
+    e.textContent = t; e.style.display = 'block'; SY.warnT = t;
+  } catch (x) {}
+}
 function syMsg(t, warn) { var e = $('symsg'); if (e) { e.textContent = t; e.style.color = warn ? '#ffeaa0' : ''; } }
 function b64b(s) { var b = atob(String(s).replace(/\s+/g, '')), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
 function hexs(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
@@ -1497,11 +1526,17 @@ function vfixCalc() {
      表示枠を、その下まで伸ばす補正（+47px）を試したが、実機で、メニューの文字が見切れた＝iOSは、レイアウトの高さより下には、描画しない（表示領域の制限）。→ 補正は、常に0。診断のために、差だけを、記録する */
   var r = document.documentElement.style;
   try { SY.gap = Math.round(Math.max(screen.height, screen.width) - innerHeight); } catch (e) { SY.gap = null; }
-  SY.vfix = 0; r.setProperty('--vfix', '0px'); navMeasure(); bkAlign();
+  SY.vfix = 0; r.setProperty('--vfix', '0px');
+  try {                                                  /* 下の余白を最小に：描けない帯（差＝上の安全領域）がある時は、描ける範囲の下端（レイアウトの高さ）まで、メニューを置く。枠は伸ばさない（伸ばすと、見切れる） */
+    var st2 = navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches), sat2 = safeIns().t, gap2 = Math.max(screen.height, screen.width) - innerHeight;
+    if (st2 && innerHeight >= innerWidth && sat2 > 0 && Math.abs(gap2 - sat2) <= 2) r.setProperty('--sabu', '0px'); else r.removeProperty('--sabu');
+  } catch (e) {}
+  navMeasure(); bkAlign();
   try { var e = $('sydgo'); if (e && e.style.display === 'block') e.textContent = syDiag(); } catch (x) {}      /* 診断を表示中は、最新の値に、更新する */
 }
 window.addEventListener('resize', function () { setTimeout(vfixCalc, 80); }); window.addEventListener('orientationchange', function () { setTimeout(vfixCalc, 400); });
-document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') setTimeout(vfixCalc, 200); });
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { setTimeout(vfixCalc, 200); setTimeout(syWarn, 300); } });
+setInterval(function () { try { syWarn(); } catch (e) {} }, 600000);                                   /* 10分ごとに、止まっていないか、見直す（通信なし） */
 function bkAlign() {
   /* 固定の「← 戻る」を、見出しの中に空けてある「戻る」の場所（見えないだけで、場所は、ある）に、ぴったり合わせる。場所は、画面から測る（数値の決め打ちをしない）。スクロールしても、ボタンは、その位置に残る */
   try {
@@ -2010,7 +2045,7 @@ function homeShow(html) {
 function syDiag() {
   var o = [], c = document.documentElement.className, f = $('hf'), d = null; try { d = f.contentDocument; } catch (e) {}
   var scr = d ? d.querySelectorAll('.screen').length : -1, cur = d ? ((d.querySelector('.screen.kb-on') || {}).id || '(なし)') : '(読めない)', mk = d && d.getElementById('mark') ? d.getElementById('mark').textContent.slice(0, 24) : '(なし)';
-  o.push('版の番号 ' + SY.seq + '／データ更新 ' + genFmt(SY.gen)); o.push('表示中の画面のクラス：' + (c || '(なし)') + '／表示枠：' + (f.hidden ? '非表示' : '表示') + '／' + Math.round(f.getBoundingClientRect().width) + '×' + Math.round(f.getBoundingClientRect().height));
+  o.push('版の番号 ' + SY.seq + '／データ更新 ' + genFmt(SY.gen) + '／Mac確認 ' + ((SY.mac && SY.mac.chk) ? macFmt(SY.mac.chk) : '（情報なし）') + '／状態 ' + syState() + ((SY.mac && SY.mac.blk) ? '（' + SY.mac.blk + '）' : '')); o.push('表示中の画面のクラス：' + (c || '(なし)') + '／表示枠：' + (f.hidden ? '非表示' : '表示') + '／' + Math.round(f.getBoundingClientRect().width) + '×' + Math.round(f.getBoundingClientRect().height));
   o.push('戦略分析官：' + (SY.hasHome ? 'あり' : 'なし') + '／画面の数 ' + scr + '／今の画面 ' + cur + '／「版」の文字 ' + mk);
   o.push('中身の大きさ ' + (SY.htmlLen ? Math.round(SY.htmlLen / 1024) + 'KB' : '-') + '／読み込み ' + (SY.loadMs != null ? SY.loadMs + 'ms' : '-') + '／通信 ' + (navigator.onLine === false ? 'なし' : 'あり') + '／ホーム画面から開いている ' + (CTX.standalone ? 'はい' : 'いいえ'));
   var bud = ''; try { var fr0 = f.getBoundingClientRect(), nv1 = d && d.querySelector('.screen.kb-on .nav'), hb1 = d && d.querySelector('.screen.kb-on .hbar'), bk0 = $('hbkb').getBoundingClientRect();
@@ -2053,13 +2088,14 @@ function syncCheck(force) {
   var fo = K.origin ? { cache: 'no-store', mode: 'cors', credentials: 'omit', headers: { 'Authorization': 'Bearer ' + K.rt } } : { cache: 'no-store' };
   fetch(base + '.v' + q, fo).then(function (r) { return r.ok ? r.text() : Promise.reject('v' + r.status); }).then(function (v) {
     v = v.trim();
-    if (!force && v === SY.ver && SY.hasHome) { syMsg('最新です（データ更新：' + genFmt(SY.gen) + '）'); return; }
+    if (!force && v === SY.ver && SY.hasHome) { syMsg(syLine()); syWarn(); return; }
     return fetch(base + '.bin' + q, fo).then(function (r) { return r.ok ? r.arrayBuffer() : Promise.reject('bin' + r.status); }).then(decryptBundle).then(function (res) {
-      var rec = { html: res.html, seq: res.head.seq, gen: res.head.gen, ver: v, kname: K.name };
+      var rec = { html: res.html, seq: res.head.seq, gen: res.head.gen, ver: v, kname: K.name, mac: res.head.mac || null, sha: res.head.sha256 };
       idbPut('home', rec, function (ok) {
         if (!ok) { syMsg('保存できませんでした（今の画面は、そのままです）', 1); return; }
-        var first = !SY.hasHome; SY.seq = rec.seq; SY.ver = v; SY.gen = rec.gen; slog('受信・復号・保存が完了（版 ' + rec.seq + '）');
-        if (homeShow(rec.html)) { if (first || SY.justKeyed) { SY.justKeyed = false; modeSet('hm'); showScreen(''); } syMsg('更新しました（データ更新：' + genFmt(rec.gen) + '）'); }                   /* 表示に失敗した時は、成功の文を、上書きしない。初めての同期は、司令室を、最初に見せる */
+        var first = !SY.hasHome; SY.seq = rec.seq; SY.ver = v; SY.gen = rec.gen; SY.mac = rec.mac || null; var same = SY.sha === rec.sha; SY.sha = rec.sha; slog('受信・復号・保存が完了（版 ' + rec.seq + '）');
+        if (same && !first && !SY.justKeyed) { syMsg(syLine()); syWarn(); return; }                    /* 画面の中身が同じで、Macの確認時刻だけが新しい時（生きている印）：画面は、組み直さない */
+        if (homeShow(rec.html)) { if (first || SY.justKeyed) { SY.justKeyed = false; modeSet('hm'); showScreen(''); } syMsg(syLine(true)); syWarn(); }                   /* 表示に失敗した時は、成功の文を、上書きしない。初めての同期は、司令室を、最初に見せる */
       });
     });
   }).catch(function (e) { syMsg('最新を取得できませんでした（' + (SY.hasHome ? '保存済みの版を表示します' : '営業入力は、そのまま使えます') + '）：' + (typeof e === 'string' ? e : '通信または復号に失敗'), 1); }).then(function () { SY.busy = false; try { ogSyncRun(); } catch (e) {} });
@@ -2095,7 +2131,7 @@ function syncSetKey(text, cb) {
 function syncInit() {
   idbGet('synckey', function (k) {
     idbGet('home', function (h) {
-      if (h && h.html && h.seq && k && k.name && h.kname === k.name) { SY.seq = h.seq; SY.ver = h.ver || ''; SY.gen = h.gen || ''; homeShow(h.html); }        /* 今の鍵で作った保存だけ使う（前の鍵のもの・記録が無い古いものは、使わない） */
+      if (h && h.html && h.seq && k && k.name && h.kname === k.name) { SY.seq = h.seq; SY.ver = h.ver || ''; SY.gen = h.gen || ''; SY.mac = h.mac || null; SY.sha = h.sha || ''; homeShow(h.html); syWarn(); }        /* 今の鍵で作った保存だけ使う（前の鍵のもの・記録が無い古いものは、使わない） */
       if (k && k.ak && k.name) { SY.keys = k; if (!SY.hasHome) syMsg('鍵は入っています。最新を確認します…'); syncCheck(false); } else if (!SY.hasHome) { syMsg('鍵が、まだ入っていません（最初に1回だけ、鍵ファイルを取り込みます）'); try { fetch('demo.html', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { if (t && !SY.hasHome && !SY.keys) homeShow(t); }).catch(function () {}); } catch (e) {} }
       else syMsg('保存済みの版を表示しています（データ更新：' + genFmt(SY.gen) + '）');
     });
@@ -2110,7 +2146,7 @@ $('synow').onclick = function () { if (!SY.keys) { syMsg('鍵が、まだ入っ�
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') syncCheck(false); });
 window.addEventListener('online', function () { syncCheck(false); });
 window.addEventListener('resize', navMeasure);
-</script><div id="bver" style="position:fixed;left:0;right:0;top:var(--sat,0px);height:14px;padding-right:6px;box-sizing:border-box;text-align:right;background:#061552;z-index:99;font:11px/14px -apple-system,sans-serif;color:rgba(255,226,122,.9);pointer-events:none">試験版 V91</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
+</script><div id="bver" style="position:fixed;left:0;right:0;top:var(--sat,0px);height:14px;padding-right:6px;box-sizing:border-box;text-align:right;background:#061552;z-index:99;font:11px/14px -apple-system,sans-serif;color:rgba(255,226,122,.9);pointer-events:none">試験版 V92</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
 function inset(side){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding-'+side+':env(safe-area-inset-'+side+')';document.body.appendChild(d);var k='padding'+side.charAt(0).toUpperCase()+side.slice(1),v=parseFloat(getComputedStyle(d)[k])||0;d.parentNode.removeChild(d);return v}
 function unit(u){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;height:'+u;document.body.appendChild(d);var v=Math.round(d.getBoundingClientRect().height);d.parentNode.removeChild(d);return v}
 function mm(q){try{return matchMedia(q).matches?'○':'×'}catch(e){return '?'}}
