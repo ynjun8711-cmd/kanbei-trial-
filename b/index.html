@@ -179,7 +179,7 @@ body>#hf{position:fixed;left:0;top:var(--sat);width:100%;height:calc(100% - var(
 html.hm,html.im{background:#051446!important}
 html.hm::before,html.im::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--sat);background:#0a2a86;z-index:60;pointer-events:none}
 #kbwarn{display:none;position:fixed;left:10px;right:10px;bottom:calc(var(--navh,72px) + 6px);z-index:90;background:rgba(176,32,32,.96);color:#fff;border:1.5px solid #ffd34f;border-radius:10px;padding:6px 10px;font-size:12px;line-height:1.4;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.5)}
-html[data-v3].hm{background:#15171b!important}html[data-v3].hm::before{background:#101216!important}html[data-v3].hm::after{background:#101216!important}
+html[data-v3].hm{background:#071026!important}html[data-v3].hm::before{background:#071026!important}html[data-v3].hm::after{background:#0a1a45!important}
 html.hm::after,html.im::after{content:"";position:fixed;left:0;right:0;bottom:calc(0px - var(--vfix));height:var(--sabu);background:#051446;z-index:60;pointer-events:none}
 .hpage>*:not(#ov){position:relative;z-index:1}
 html.hm body,html.im body{padding:0;min-height:0;overflow:hidden}
@@ -249,57 +249,62 @@ html.im body header.hb .emb{position:absolute!important;left:calc(50% - 119px)!i
 html.im body header.hb .ttl.bt{height:34px!important;margin:0 0 0 38px!important;background-position:center!important;max-width:150px!important}
 html.im body header.hb .ibk{position:absolute!important;left:8px!important;top:50%!important;transform:translateY(-50%)!important}
 
-/* ===== アプリ本体の画面（営業入力・管理・診断・売上目標・近くの実績・軍議）：武将シリーズ共通デザインシステム v3（試験版だけ。入力・計算・保存・同期は変えない） ===== */
-html[data-v3on]{--bg0:#15171b;--bg1:#101216;--m0:#2e78ea;--m1:#1a4aa6;--m2:#0f2f70;--line:#6da3ff;--gold:#FFD84A;--paper:#f4f7fd;--ink:#0a1530;--pos-d:#7dffb0;--neg-d:#ff8a8a}
-html[data-v3on].im{background:var(--bg0)!important}
-html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg){background:linear-gradient(180deg,#1b1e24,#121418)!important;color:#fff}
+/* ===== アプリ本体の画面（営業入力・管理・診断・売上目標・近くの実績・軍議）：武将シリーズ共通デザインシステム v4（紺・和紙・金。試験版だけ。入力・計算・保存・同期は変えない） ===== */
+html[data-v3on]{--bg0:#0b1a3d;--bg1:#071026;--n0:#1d3f8f;--n1:#12296a;--n2:#0a1a45;--gold:#f0c64a;--goldd:#c9a24a;--paper:#f6efdc;--paper2:#ece1c2;--ink:#2b2112;--ink2:#5b4a2c;--m0:#1d3f8f;--m1:#12296a;--line:#c9a24a}
+html[data-v3on].im{background:var(--bg1)!important}
+html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg){background:linear-gradient(180deg,var(--bg0),var(--bg1))!important;color:#fff}
 html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg)::before,html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg)::after{display:none!important}
-html[data-v3on] .v3hero{position:relative;height:128px;margin:0 -14px;overflow:hidden;background:linear-gradient(180deg,#0a1226,#1a2540);border-radius:0 0 18px 18px}
-html[data-v3on] .v3hero .v3face{position:absolute;left:0;top:0;bottom:0;width:136px;background:var(--face) 50% 30%/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent)}
-html[data-v3on] .v3hero .v3nm{position:absolute;left:128px;right:92px;top:12px;text-align:center;color:#fff}
-html[data-v3on] .v3hero .v3nm small{display:block;font:800 13px/1.3 -apple-system,"Hiragino Sans",sans-serif;letter-spacing:.06em;text-shadow:0 1px 3px #000}
-html[data-v3on] .v3hero .v3nm b{display:block;font:900 44px/1.05 -apple-system,"Hiragino Sans",sans-serif;color:var(--gold);letter-spacing:.04em;text-shadow:0 2px 0 #7a5200,0 3px 8px rgba(0,0,0,.7)}
-html[data-v3on] .v3hero .v3nm i{display:block;font:700 11px/1.4 -apple-system,"Hiragino Sans",sans-serif;font-style:normal;letter-spacing:.1em;text-shadow:0 1px 3px #000}
-html[data-v3on] .v3hero .v3kamon{position:absolute;right:46px;top:10px;width:44px;height:44px;border-radius:50%;background:#fff var(--kamon) center/cover no-repeat;box-shadow:0 0 0 2px var(--gold)}
-html[data-v3on] .v3hero .v3moon{position:absolute;right:24px;top:66px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff,#cfe2ff 60%,#8aa8e0);box-shadow:0 0 10px rgba(190,215,255,.6)}
-html[data-v3on] .v3hero .v3castle{position:absolute;right:0;bottom:0;width:124px;height:70px;background:var(--v3castle) center/contain no-repeat}
-html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb{position:relative;display:flex;align-items:center;justify-content:flex-start;height:44px;min-height:44px;margin:-20px -14px 12px;padding:0 0 0 14px;background:none!important;border:0!important;box-shadow:none!important;z-index:2}
-html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb::before{content:"";position:absolute;left:0;top:0;bottom:0;width:78%;max-width:300px;border-bottom:3px solid var(--gold);background:linear-gradient(180deg,var(--m0),var(--m1));clip-path:polygon(0 0,calc(100% - 20px) 0,100% 100%,0 100%)}
+html[data-v3on] .v3hero{position:relative;height:116px;margin:0 -14px;overflow:hidden;background:radial-gradient(circle at 12% 30%,rgba(255,170,200,.35) 0 6px,transparent 7px),radial-gradient(circle at 6% 62%,rgba(255,170,200,.3) 0 5px,transparent 6px),linear-gradient(180deg,#0a1226,#1a2a52);border-bottom:2px solid var(--goldd)}
+html[data-v3on] .v3hero .v3face{position:absolute;left:0;top:0;bottom:0;width:132px;background:var(--face) 50% 30%/cover no-repeat;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent)}
+html[data-v3on] .v3hero .v3nm{position:absolute;left:122px;right:92px;top:8px;text-align:center;color:#fff}
+html[data-v3on] .v3hero .v3nm small{display:block;font:700 12px/1.3 "Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.1em;text-shadow:0 1px 3px #000}
+html[data-v3on] .v3hero .v3nm b{display:block;font:900 34px/1.1 "Hiragino Mincho ProN","Yu Mincho",serif;color:var(--gold);letter-spacing:.08em;text-shadow:0 2px 0 #6b4a00,0 3px 8px rgba(0,0,0,.75)}
+html[data-v3on] .v3hero .v3nm i{display:block;font:700 11px/1.4 "Hiragino Mincho ProN","Yu Mincho",serif;font-style:normal;letter-spacing:.14em;text-shadow:0 1px 3px #000}
+html[data-v3on] .v3hero .v3kamon{position:absolute;right:46px;top:10px;width:42px;height:42px;border-radius:50%;background:#fff var(--kamon) center/cover no-repeat;box-shadow:0 0 0 2px var(--gold)}
+html[data-v3on] .v3hero .v3moon{position:absolute;right:20px;top:58px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff,#d8e6ff 60%,#9ab4e8);box-shadow:0 0 10px rgba(200,220,255,.6)}
+html[data-v3on] .v3hero .v3castle{position:absolute;right:0;bottom:0;width:112px;height:64px;background:var(--v3castle) center/contain no-repeat}
+html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb{position:relative;display:flex;align-items:center;justify-content:center;height:42px;min-height:42px;margin:-16px 0 4px;padding:0;background:none!important;border:0!important;box-shadow:none!important;z-index:2}
+html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb::before{display:none!important}
 html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb>*{position:relative;z-index:1}
 html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb .emb{display:none!important}
-html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb .ttl,html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb .ttl.bt{font:900 27px/1.2 -apple-system,"Hiragino Sans",sans-serif!important;color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;background-image:none!important;letter-spacing:.08em;margin:0!important;max-width:none!important;width:auto!important;height:auto!important;overflow:visible!important;white-space:nowrap!important;text-indent:0!important;flex:none}
+html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb .ttl,html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb .ttl.bt{display:inline-block;min-width:150px;text-align:center;padding:3px 34px 4px;border:2px solid #8a6a1a;border-radius:999px;background-color:#f0c64a;background-image:linear-gradient(180deg,#ffeaa0,#f0c64a 55%,#d8a62a)!important;color:#2a1d00!important;-webkit-text-fill-color:#2a1d00!important;font:900 26px/1.25 "Hiragino Mincho ProN","Yu Mincho",serif!important;letter-spacing:.1em;margin:0!important;max-width:none!important;width:auto!important;height:auto!important;overflow:visible!important;white-space:nowrap!important;text-indent:0!important;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.45);text-shadow:none!important}
 html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb .ttl::before,html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb .ttl::after{content:none!important;display:none!important}
-html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb .ibk{position:relative!important;left:auto!important;top:auto!important;transform:none!important;margin-right:10px;background:#fff!important;color:var(--m1)!important;border:1px solid #fff!important;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800}
-html[data-v3on] #iv h3,html[data-v3on] :is(#mg,#dg,#gl,#nb,#gg) h3{border:0!important;background:none!important;box-shadow:none!important;border-left:5px solid var(--gold)!important;border-radius:0!important;padding:2px 10px!important;margin:16px 0 10px!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font:900 19px -apple-system,"Hiragino Sans",sans-serif!important;text-align:left!important}
-html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg) :is(.note,.plate,details.plate){background:rgba(255,255,255,.07)!important;background-image:none!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:none!important;border-radius:14px!important;color:#e6e9f0!important}
-html[data-v3on] #iv summary{font-weight:800;color:#fff}
+html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb .ibk{position:absolute!important;left:0!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important;background:var(--paper)!important;color:var(--ink)!important;border:1.5px solid var(--goldd)!important;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
+html[data-v3on] #iv .v3sub{text-align:center;color:#fff;font:700 13px "Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.12em;margin:0 0 8px}
+html[data-v3on] #iv h3,html[data-v3on] :is(#mg,#dg,#gl,#nb,#gg) h3{border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:2px 4px!important;margin:14px 0 8px!important;color:var(--gold)!important;-webkit-text-fill-color:var(--gold)!important;font:900 18px "Hiragino Mincho ProN","Yu Mincho",serif!important;letter-spacing:.06em!important;text-align:left!important}
+html[data-v3on] #iv h3::before,html[data-v3on] :is(#mg,#dg,#gl,#nb,#gg) h3::before{content:"◆ ";color:var(--goldd)}
+html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg) :is(.note,.plate,details.plate){background:linear-gradient(180deg,var(--paper),var(--paper2))!important;background-image:linear-gradient(180deg,var(--paper),var(--paper2))!important;border:1.5px solid var(--goldd)!important;box-shadow:0 2px 0 rgba(0,0,0,.25)!important;border-radius:12px!important;color:var(--ink)!important}
+html[data-v3on] :is(#iv,#mg,#dg,#gl,#nb,#gg) :is(.note,.plate,details.plate) :is(div,span,p,small,b,summary,a){color:var(--ink)!important}
+html[data-v3on] #iv summary{font-weight:900}
+html[data-v3on] #iv .hint{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,224,138,.4)!important;color:#fff!important;box-shadow:none!important}
+html[data-v3on] #iv .hint{color:#fff!important}
 html[data-v3on] #savebar{border-radius:12px!important;border:1.5px solid #4fc46d!important;background:rgba(79,196,109,.16)!important;box-shadow:none!important;color:#d8ffe4!important;font-weight:800}
-html[data-v3on] #savebar.warn{border-color:var(--gold)!important;background:rgba(255,216,74,.14)!important;color:#ffeaa0!important}
+html[data-v3on] #savebar.warn{border-color:var(--gold)!important;background:rgba(240,198,74,.16)!important;color:#ffeaa0!important}
 html[data-v3on] #savebar.bad{border-color:#ff7a7a!important;background:rgba(255,90,90,.16)!important;color:#ffd0d0!important}
-/* GO無線・手上げ・空転：色と形で、一目で識別（青／金／赤）。選んだものは、ベタ塗り＋✓＋白い枠 */
+/* GO無線・手上げ・空転：色と形で、一目で識別（青／金／赤）。選んだものは、ベタ塗り＋✓＋白い枠。選ばない時は、和紙の地に色の枠・色の字 */
 html[data-v3on] .kinds{gap:10px!important;margin:0 0 12px!important}
 html[data-v3on] .kinds button .pic{--h:30px!important;--u:1!important;margin:0 auto}
-html[data-v3on] .kinds button{flex-direction:column;justify-content:center;gap:4px!important;min-height:92px;overflow:visible!important;padding:10px 4px!important;border-radius:16px!important;border:3px solid var(--kc)!important;background:#22262d!important;color:var(--kc)!important;font-size:21px!important;font-weight:900!important;box-shadow:none!important;position:relative}
-html[data-v3on] .kinds button[data-k=go]{--kc:#5aa0ff}html[data-v3on] .kinds button[data-k=teage]{--kc:#FFD84A}html[data-v3on] .kinds button[data-k=idle]{--kc:#ff7a6a}
+html[data-v3on] .kinds button{flex-direction:column;justify-content:center;gap:4px!important;min-height:92px;overflow:visible!important;padding:10px 4px!important;border-radius:16px!important;border:3px solid var(--kc)!important;background:linear-gradient(180deg,var(--paper),var(--paper2))!important;color:var(--kc)!important;font:900 21px "Hiragino Mincho ProN","Yu Mincho",serif!important;box-shadow:none!important;position:relative}
+html[data-v3on] .kinds button[data-k=go]{--kc:#1d4fb5}html[data-v3on] .kinds button[data-k=teage]{--kc:#a97a00}html[data-v3on] .kinds button[data-k=idle]{--kc:#b3261e}
 html[data-v3on] .kinds button[aria-pressed=true]{color:#fff!important;border-color:#fff!important;box-shadow:0 0 0 3px var(--kc)!important}
-html[data-v3on] .kinds button[data-k=go][aria-pressed=true]{background:linear-gradient(180deg,var(--m0),var(--m1))!important}
-html[data-v3on] .kinds button[data-k=teage][aria-pressed=true]{background:linear-gradient(180deg,#ffe98a,#f2c030)!important;color:#1a1400!important}
+html[data-v3on] .kinds button[data-k=go][aria-pressed=true]{background:linear-gradient(180deg,var(--n0),var(--n1))!important}
+html[data-v3on] .kinds button[data-k=teage][aria-pressed=true]{background:linear-gradient(180deg,#ffeaa0,#f0c64a)!important;color:#2a1d00!important}
 html[data-v3on] .kinds button[data-k=idle][aria-pressed=true]{background:linear-gradient(180deg,#ff8f7d,#d9402e)!important;color:#fff!important}
 html[data-v3on] .kinds button[aria-pressed=true]::after{content:"✓";position:absolute;right:8px;top:4px;font-size:18px;font-weight:900}
-/* 料金：大きく（高さ72・文字40）。登録ボタン：大きく・画面の下に付いてくる（片手で、親指が届く） */
-html[data-v3on] #fare{min-height:72px;font-size:40px!important;font-weight:900!important;text-align:right;color:var(--ink)!important;background-color:#fff!important;border:3px solid #5aa0ff!important;border-radius:16px!important;padding:8px 16px 8px 70px!important;box-shadow:none!important}
-html[data-v3on] #fare::placeholder{color:#8a93a8!important;font-size:22px;font-weight:800}
-html[data-v3on] #reg{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:8;min-height:76px;margin-top:12px;font-family:-apple-system,"Hiragino Sans",sans-serif!important;font-size:27px!important;font-weight:900!important;letter-spacing:.06em;border-radius:20px!important;border:3px solid #fff!important;background:linear-gradient(180deg,#ffe98a,#f2c030)!important;color:#1a1400!important;box-shadow:0 6px 0 rgba(0,0,0,.4)!important}
-html[data-v3on] #reg:disabled{opacity:.5}
-html[data-v3on] .btn2{min-height:52px;border-radius:14px!important;border:1.5px solid var(--line)!important;background:linear-gradient(180deg,var(--m0),var(--m1))!important;box-shadow:none!important;font-weight:800}
+/* 料金（税込）：大きく（高さ72・文字40）。登録ボタン：大きく・画面の下に付いてくる（片手で、親指が届く） */
 html[data-v3on] #iv #kinds button{height:auto!important;min-height:92px!important;padding:10px 4px!important}
-html[data-v3on] #iv #fare{height:72px!important;min-height:72px!important;font-size:40px!important;padding:8px 16px 8px 70px!important;margin-bottom:12px!important}
-html[data-v3on] #iv #reg{height:76px!important;min-height:76px!important;font-size:27px!important;padding:6px 12px!important;gap:12px!important}
+html[data-v3on] #iv #fare{height:72px!important;min-height:72px!important;font-size:40px!important;font-weight:900!important;text-align:right;color:var(--ink)!important;background-color:#fffdf5!important;border:3px solid var(--goldd)!important;border-radius:16px!important;padding:8px 16px 8px 70px!important;box-shadow:none!important;margin-bottom:12px!important}
+html[data-v3on] #fare::placeholder{color:#8a7a55!important;font-size:22px;font-weight:800}
+html[data-v3on] #iv #reg{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:8;height:76px!important;min-height:76px!important;margin-top:12px;font:900 27px "Hiragino Mincho ProN","Yu Mincho",serif!important;letter-spacing:.08em;border-radius:20px!important;border:3px solid #8a6a1a!important;background:linear-gradient(180deg,#ffeaa0,#f0c64a 55%,#d8a62a)!important;color:#2a1d00!important;box-shadow:0 6px 0 rgba(0,0,0,.4)!important;padding:6px 12px!important;gap:12px!important}
 html[data-v3on] #iv #reg .pic{width:36px!important;height:36px!important}
-html[data-v3on].im body :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb .ttl,html[data-v3on].im body :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb .ttl.bt{margin:0!important;max-width:none!important;height:auto!important;background-image:none!important;text-shadow:none!important;filter:none!important;-webkit-text-stroke:0!important}
-html[data-v3on].im body :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb{justify-content:flex-start!important}
+html[data-v3on] #iv #reg:disabled{opacity:.5}
+html[data-v3on] .btn2{min-height:52px;border-radius:14px!important;border:1.5px solid var(--goldd)!important;background:linear-gradient(180deg,var(--n0),var(--n1))!important;color:var(--gold)!important;box-shadow:none!important;font-weight:800}
+html[data-v3on].im body :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb .ttl,html[data-v3on].im body :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb .ttl.bt{margin:0!important;max-width:none!important;height:auto!important;padding:3px 34px 4px!important;text-shadow:none!important;filter:none!important;-webkit-text-stroke:0!important}
+html[data-v3on].im body :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb{justify-content:center!important}
 html[data-v3on].im body :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb::after,html[data-v3on].im body :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb .ttl::after,html[data-v3on].im body :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb .ttl::before{display:none!important;content:none!important}
-html[data-v3on].im body :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb .ttl{padding:0!important}
+html[data-v3on] html.hm::before,html[data-v3on].hm::before{background:#071026!important}
+html[data-v3on].hm{background:#071026!important}
+html[data-v3on].hm::after{background:#0a1a45!important}
 </style></head><body>
 <div id="kbwarn" role="alert" onclick="SY.warnHide = SY.warnT; this.style.display = 'none';"></div>
 <div id="hbk"><a id="hbkb" href="#" role="button" aria-label="戻る">← 戻る</a><span id="hbke"></span><span id="hbkt"></span></div>
@@ -797,7 +802,7 @@ function paceBoxV3() {
 function paceBoxAny() { return document.documentElement.hasAttribute('data-v3on') ? paceBoxV3() : paceBoxHtml(); }
 function renderPaceBox() {                                      /* 本体（隠し領域）と、営業状況の画面（枠の中）の、両方を更新 */
   var h = paceBoxAny(), b = $('pacebox'); if (b) b.innerHTML = h;
-  try { var d = $('hf').contentDocument; if (d) [].forEach.call(d.querySelectorAll('.kb-pace'), function (el) { el.innerHTML = h; }); } catch (e) {}
+  try { var d = $('hf').contentDocument; if (d) [].forEach.call(d.querySelectorAll('.kb-pace'), function (el) { el.innerHTML = h; }); [].forEach.call(d.querySelectorAll('.kb-hsum'), function (el) { el.innerHTML = homeSummaryV4(); }); } catch (e) {}
 }
 function paceHtml() {                                         /* 売上目標の詳しい画面：比率・達成率・時間単価は、出さない（残額と、平均との差額だけ）。金額は、すべて税抜 */
   var R = paceCurrent(), H = '<div class="gh">戦況の3本柱（同曜日平均・同時刻比較・会社目標）</div>';
@@ -1563,8 +1568,9 @@ function v3Sync() {
     ['iv', 'mg', 'dg', 'gl', 'nb', 'gg'].forEach(function (id) {
       var pg = $(id); if (!pg || pg.querySelector('.v3hero')) return; var hb = pg.querySelector('header.hb'); if (!hb) return;
       var h = document.createElement('div'); h.className = 'v3hero'; h.setAttribute('role', 'banner');
-      h.innerHTML = '<div class="v3face" aria-hidden="true"></div><div class="v3nm"><small>黒田官兵衛</small><b>官兵衛</b><i>営業戦略AI</i></div><span class="v3kamon" role="img" aria-label="家紋"></span><span class="v3moon" aria-hidden="true"></span><span class="v3castle" aria-hidden="true"></span>';
+      h.innerHTML = '<div class="v3face" aria-hidden="true"></div><div class="v3nm"><small>黒田官兵衛</small><b>軍師如水</b><i>営業戦略AI</i></div><span class="v3kamon" role="img" aria-label="家紋"></span><span class="v3moon" aria-hidden="true"></span><span class="v3castle" aria-hidden="true"></span>';
       pg.insertBefore(h, hb);
+      if (id === 'iv' && !pg.querySelector('.v3sub')) { var sb = document.createElement('div'); sb.className = 'v3sub'; sb.textContent = '乗車・運賃の登録'; hb.parentNode.insertBefore(sb, hb.nextSibling); }
     });
   } catch (e) {}
 }
@@ -1574,7 +1580,7 @@ function scrOf(d) { return d.querySelector('.screen.kb-on') || d.querySelector('
 function navMeasure() { try { var f = $('hf'), d = f.contentDocument; if (!d) return; var sc = scrOf(d); var n = (sc && sc.querySelector('.nav')) || d.querySelector('.nav'); if (!n) return; var r = n.getBoundingClientRect(), ft = f.getBoundingClientRect().top; var h = Math.max(0, Math.round(window.innerHeight + (SY.vfix || 0) - (r.top + ft)));   /* 表示枠は、安全領域の内側にあるため、枠の上端の分を、足す */ document.documentElement.style.setProperty('--navh', h + 'px'); } catch (e) {} }
 
 /* ===== 入力データの連携（営業入力 → 営業状況・営業日報・営業分析）。同じ端末の中の記録（entries）から、今日の暫定値を作り、戦略分析官の各画面に、カードとして差し込む。通信なし・オフラインでも動く。日報で確定した値とは、別の欄（暫定）として表示する ===== */
-var LIVE_IDS = { status: ['pace', 'sum', 'cool'], s1: ['pace', 'sum', 'cool'], nippo: ['list'], s2: ['list'], settings: ['lk-mg', 'lk-dg'], consult: ['lk-gg'], s4: ['lk-mg', 'lk-dg'], goal: ['lk-gl'], strategy: ['lk-nb'] };
+var LIVE_IDS = { home: ['hsum'], status: ['pace', 'sum', 'cool'], s1: ['pace', 'sum', 'cool'], nippo: ['list'], s2: ['list'], settings: ['lk-mg', 'lk-dg'], consult: ['lk-gg'], s4: ['lk-mg', 'lk-dg'], goal: ['lk-gl'], strategy: ['lk-nb'] };
 var LK = { 'lk-mg': ['mg', '同期・バックアップ', '鍵ファイル・最新の確認・バックアップの書き出しと復元・分析パック'], 'lk-dg': ['dg', '診断', '端末内の保存の確認・同期の診断'], 'lk-gl': ['gl', '今日の売上目標（クール別）', 'この端末の入力から、クールごとの目標と実績・必要な売上・休憩'], 'lk-gg': ['gg', '軍議（営業中の相談）', '戦況・目標・クール・近くの実績を、文字か声で相談（この端末だけで答えます）'], 'lk-nb': ['nb', 'いま向かうなら（現在地から）', '現在地に近い、過去の実績のある場所'] };
 var LIVE_CSS = '.kb-hasog .orig-old{display:none!important}' + '.kb-og .ogg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0}.kb-og .ogg h4{margin:0 0 4px;font-size:13px;color:#FFE27A;text-align:center}.kb-og .ogc{min-width:0}.kb-og .ogg a{display:block;margin:0 0 6px;text-decoration:none}.kb-og .ogg img{width:100%;height:auto;object-fit:contain;border:1.5px solid #FFD34F;border-radius:8px;display:block;background:#051446;box-sizing:border-box}.kb-og .ogg .sm{text-align:center;padding:30px 0}.kb-og .ogg a{touch-action:manipulation}.kb-og .ogadd{display:block;text-align:center;margin-top:6px;padding:10px;border:1.5px solid #FFD34F;border-radius:10px;color:#FFE27A;text-decoration:none;font-weight:700;font-size:14px}' + '.kb-live{border:1.5px solid rgba(255,211,79,.85);border-radius:14px;background:rgba(5,20,78,.95);padding:8px 12px;margin:0 0 8px;color:#fff;font-size:14px;line-height:1.65;text-shadow:none;position:relative;z-index:1}.kb-live h3{margin:0 0 4px!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;min-height:0!important;font-size:15px!important;line-height:1.4!important;color:#FFE27A;font-weight:800;letter-spacing:.02em}.kb-live .kv{display:flex;justify-content:space-between;gap:8px;border-top:1px solid rgba(255,255,255,.12);padding:3px 0}.kb-live .kv:first-of-type{border-top:0}.kb-live .kv b{color:#fff;font-weight:800}.kb-live .sm{font-size:12px;color:#cfe0ff;margin-top:6px}.kb-live .neg{color:#ff8a7a}.kb-live .pos{color:#8fe3a0}.kb-ov{display:block;text-decoration:none!important;color:#fff!important}.kb-ov .go{display:block;text-align:right;color:#FFE27A;font-weight:800;margin-top:4px}';
 function liveStats() {
@@ -1586,7 +1592,15 @@ function liveStats() {
   o.r = o.go + o.te; o.est = Math.round(o.tot / TAX) - o.ia; o.df = o.est - G; o.pct = Math.round(o.est / G * 1000) / 10;
   return o;
 }
+function homeSummaryV4() {
+  /* 新デザイン（v4）のホームの概況：本日の累計・会社目標・個人目標（税抜）と、それぞれの残り。数字は paceCurrent() の値そのまま */
+  var R = null; try { R = paceCurrent(); } catch (e) {}
+  if (!R) return '';
+  var T = R.tg, cn = T.company - R.todayEx, pn = T.personal - R.todayEx;
+  return '<div class="v3hs"><h4>本日の営業状況（税抜）' + esc(R.wd) + '曜' + (R.before ? '・営業開始前' : '・第' + (paceCoolIdx(R.nowM) + 1) + 'クール') + '</h4><div class="v3t3"><div class="v3t b"><span>本日の累計</span><b>' + yen(R.todayEx) + '<small>円</small></b></div><div class="v3t g"><span>会社目標</span><b>' + yen(T.company) + '<small>円</small></b><span>' + (cn <= 0 ? '達成' : '残 ' + yen(cn) + '円') + '</span></div><div class="v3t w"><span>個人目標</span><b>' + yen(T.personal) + '<small>円</small></b><span>' + (pn <= 0 ? '達成' : '残 ' + yen(pn) + '円') + '</span></div></div></div>';
+}
 function liveHtml(kindKey) {
+  if (kindKey === 'hsum') return '<div class="kb-hsum">' + homeSummaryV4() + '</div>';
   if (kindKey === 'pace') return '<h3>リアルタイム戦況</h3><div class="plate kb-pace" id="pacebox" data-open="gl" role="link" tabindex="0" aria-label="戦況（タップで詳細）" style="cursor:pointer">' + paceBoxAny() + '</div><a class="kb-ov kb-lk" href="#" data-ov="gl"><h3>今日の売上目標（クール別）</h3><div class="sm">クールごとの目標と実績・必要な売上・休憩</div><span class="go">詳細 ▶</span></a><a class="kb-ov kb-lk" href="#" data-ov="nb"><h3>近くの実績</h3><div class="sm">現在地に近い、過去の実績のある場所</div><span class="go">詳細 ▶</span></a>';
   var o = liveStats(), h = '<h3>' + (kindKey === 'list' ? '本日の入力（iPhone・暫定）' : (kindKey === 'cool' ? '本日のクール別（iPhone・暫定）' : '本日の営業（iPhone・暫定）')) + '</h3>';
   function kv(a, b, c) { return '<div class="kv"><span>' + a + '</span><b' + (c ? ' class="' + c + '"' : '') + '>' + b + '</b></div>'; }
@@ -1619,6 +1633,7 @@ function liveInject() {
       var hb = sc.querySelector('.hbar') || sc.querySelector('.v3bar'), at = hb ? hb.nextSibling : sc.firstChild;      /* 新デザイン（v3）は、見出しの帯が .v3bar */
       LIVE_IDS[id].forEach(function (kd) {
         var box;
+        if (kd === 'hsum' && !document.documentElement.hasAttribute('data-v3on')) return;
         if (kd.indexOf('lk-') === 0) { var L = LK[kd]; box = d.createElement('a'); box.className = 'kb-live kb-ov'; box.setAttribute('href', '#'); box.setAttribute('data-ov', L[0]); box.innerHTML = '<h3>' + L[1] + '</h3><div class="sm">' + L[2] + '</div><span class="go">詳細 ▶</span>'; }
         else { box = d.createElement('div'); box.className = 'kb-live'; box.setAttribute('data-kb-live', kd); box.innerHTML = liveHtml(kd); }
         if (at) sc.insertBefore(box, at); else sc.appendChild(box);
@@ -2252,7 +2267,7 @@ $('synow').onclick = function () { if (!SY.keys) { syMsg('鍵が、まだ入っ�
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') syncCheck(false); });
 window.addEventListener('online', function () { syncCheck(false); });
 window.addEventListener('resize', navMeasure);
-</script><div id="bver" style="position:fixed;left:0;right:0;top:var(--sat,0px);height:14px;padding-right:6px;box-sizing:border-box;text-align:right;background:#061552;z-index:99;font:11px/14px -apple-system,sans-serif;color:rgba(255,226,122,.9);pointer-events:none">試験版 V109｜B＝ステータスバー黒</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
+</script><div id="bver" style="position:fixed;left:0;right:0;top:var(--sat,0px);height:14px;padding-right:6px;box-sizing:border-box;text-align:right;background:#061552;z-index:99;font:11px/14px -apple-system,sans-serif;color:rgba(255,226,122,.9);pointer-events:none">試験版 V110｜B＝ステータスバー黒</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
 function inset(side){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding-'+side+':env(safe-area-inset-'+side+')';document.body.appendChild(d);var k='padding'+side.charAt(0).toUpperCase()+side.slice(1),v=parseFloat(getComputedStyle(d)[k])||0;d.parentNode.removeChild(d);return v}
 function unit(u){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;height:'+u;document.body.appendChild(d);var v=Math.round(d.getBoundingClientRect().height);d.parentNode.removeChild(d);return v}
 function mm(q){try{return matchMedia(q).matches?'○':'×'}catch(e){return '?'}}
