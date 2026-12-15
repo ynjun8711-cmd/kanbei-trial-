@@ -571,6 +571,7 @@ function save() {
   mirror(a, r, b);
   lastSave = p2(new Date().getHours()) + ':' + p2(new Date().getMinutes()) + ':' + p2(new Date().getSeconds());
   storageOk = ok;
+  try { ieKick(); } catch (e) {}                                                        /* 保存のたびに、自動送信を、ひと呼吸おいて、試す */
   clearTimeout(save.t); save.t = setTimeout(function () { if (typeof diagnose === 'function') diagnose(); }, 350);     /* 実機チェック欄も、保存のたびに更新 */
   return ok;
 }
@@ -1657,6 +1658,7 @@ function diagnose() {
   L.push(line(standalone, 'ホーム画面のアイコンから開いている：' + (standalone ? 'はい' : 'いいえ（Safariのタブです。ホーム画面に追加して、アイコンから開いてください）')));
   L.push(line(null, 'このアプリを開いた回数：' + launches + '回' + (first ? '（最初：' + first + '）' : '') + '　記録：' + S.events.length + '件'));
   L.push(line(null, '通信：' + (navigator.onLine ? 'あり' : 'なし（機内モード・圏外）') + '（このアプリは、通信なしで動きます）'));
+  try { L.push(ieLine()); } catch (e) {}
   var wrap = function () { $('diag').innerHTML = L.join(''); };
   var pend = 4, fin = function () { if (--pend === 0) wrap(); };
   idbGet('state', function (v) { L.push(line(!!v && v.e !== undefined, '予備の保存（IndexedDB）：' + (v ? '使えます（' + parse(v.e).length + '件を複製）' : 'まだ書き込まれていません（入力すると、書き込まれます）'))); fin(); });
@@ -2171,6 +2173,51 @@ function ogPush() {
       Promise.all([ogNm('up:' + r.sha), ogEnc(pl)]).then(function (a) { return ogPutUp(a[0], a[1]); }).then(function (x) { if (!x.ok) return Promise.reject(x.status); var w = {}; for (var k in r) if (k !== 'blob') w[k] = r[k]; w.up = true; ogOp('put', w, function () { nx(); }); }).catch(function () { nx(); });
     })(); }); });
 }
+/* ===== 営業入力の自動同期（iPhone→Mac）。圏外でも、入力はこの端末に残る。通信が戻ると、暗号化して窓口の /u/ に送る（同じ内容は同じ名前＝二重に置かない）。Macが受け取った印（ack）を確認するまで「未確認」。同期では、元の記録を、決して消さない ===== */
+var IES = { busy: false, again: false, fail: 0, timer: 0, last: '' };
+function ieMap(k) { try { var v = JSON.parse(lsGet(k) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
+function ieRows() { return exportLines().map(function (l) { return { id: l.split(',')[1], line: l }; }); }
+function ieTodo(rows) { var up = ieMap('kbt_ie_up'), ak = ieMap('kbt_ie_ack'), now = Date.now(); return rows.filter(function (r) { return !up[r.id] || (!ak[r.id] && now - up[r.id] > 86400000); }); }   /* 未送信。送って24時間たっても、Macの受け取りの印が無い分は、もう一度送る（同じ名前＝二重にならない） */
+function ieStat() { var rows = ieRows(), ak = ieMap('kbt_ie_ack'), up = ieMap('kbt_ie_up'); return { total: rows.length, unsent: rows.filter(function (r) { return !up[r.id]; }).length, unconfirmed: rows.filter(function (r) { return !ak[r.id]; }).length }; }
+function ieLine() { var K = SY.keys; if (!K || !K.hk || !K.origin) return line(null, 'Macへの自動送信：鍵がまだ入っていません（手動の書き出しは、使えます）'); var st = ieStat(); return line(st.unconfirmed ? null : true, 'Macへの自動送信：記録 ' + st.total + '件／未送信 ' + st.unsent + '件／Macの受け取り未確認 ' + st.unconfirmed + '件' + (navigator.onLine === false ? '（いま圏外：戻ると、自動で送ります）' : '') + (IES.last ? '（' + IES.last + '）' : '')); }
+function ieKick() { clearTimeout(IES.timer); IES.timer = setTimeout(ieSyncRun, 800); }
+function ieRetry() { IES.fail++; clearTimeout(IES.timer); IES.timer = setTimeout(ieSyncRun, Math.min(1800, 30 * Math.pow(2, IES.fail - 1)) * 1000); }   /* 失敗：30秒・60秒・2分…最大30分の間隔で、自動で再試行 */
+function ieSyncRun() {
+  var K = SY.keys; if (!K || !K.hk || !K.origin || navigator.onLine === false) return;
+  if (IES.busy) { IES.again = true; return; } IES.busy = true;
+  var fin = function (okAll) { IES.busy = false; if (okAll) IES.fail = 0; try { diagnose(); } catch (e) {} if (IES.again) { IES.again = false; ieKick(); } };
+  var todo = ieTodo(ieRows()), enc = new TextEncoder(), i = 0, failed = false;
+  var send = function () {
+    if (i >= todo.length || failed) return Promise.resolve();
+    var chunk = todo.slice(i, i + 100); i += 100;
+    var raw = enc.encode(chunk.map(function (r) { return r.line; }).join('\n') + '\n');
+    return crypto.subtle.digest('SHA-256', raw).then(function (h) {
+      var meta = enc.encode(JSON.stringify({ kind: 'ie', v: 1, n: chunk.length, sha256: hexs(h) })), pl = new Uint8Array(4 + meta.length + raw.length);
+      new DataView(pl.buffer).setUint32(0, meta.length); pl.set(meta, 4); pl.set(raw, 4 + meta.length);
+      return Promise.all([ogNm('ie:' + hexs(h)), ogEnc(pl)]);
+    }).then(function (a) { return ogPutUp(a[0], a[1]); }).then(function (x) {
+      if (!x.ok) return Promise.reject(x.status);
+      var up = ieMap('kbt_ie_up'), t = Date.now(); chunk.forEach(function (r) { up[r.id] = t; }); lsSet('kbt_ie_up', JSON.stringify(up));      /* 送れた分だけ記録（送れなければ、記録せず、次回に回す） */
+    }).then(send, function () { failed = true; });
+  };
+  var getAck = function () {
+    return ogNm(ACKL).then(function (nm) {
+      return ogGetV(nm).then(function (r) { return r.ok ? r.text() : Promise.reject('v'); }).then(function (v) {
+        v = v.trim(); if (v === lsGet('kbt_ie_v')) return;
+        return ogGetBin(nm).then(function (r) { return r.ok ? r.arrayBuffer() : Promise.reject('bin'); }).then(ogDec).then(function (b) {
+          var ids = (JSON.parse(new TextDecoder().decode(b)).ids || []), ak = {}; ids.forEach(function (x) { if (typeof x === 'string' && x.length < 64) ak[x] = 1; });
+          var old = ieMap('kbt_ie_ack'); for (var k in old) ak[k] = 1;      /* 受け取りの印は、増えるだけ（Macの一覧が、古い版に戻っても、消えない） */
+          lsSet('kbt_ie_ack', JSON.stringify(ak)); lsSet('kbt_ie_v', v);
+        });
+      });
+    }).catch(function () {});                                                           /* 印が、まだ無い（Macが止まっている）：未確認のまま。元の記録は、残る */
+  };
+  send().then(getAck).then(function () { IES.last = failed ? '送信に失敗：自動で再試行します' : (todo.length ? todo.length + '件を送りました' : ''); if (failed) ieRetry(); fin(!failed); }, function () { ieRetry(); fin(false); });
+}
+var ACKL = 'iack';
+window.addEventListener('online', ieKick);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') ieKick(); });
+setTimeout(ieKick, 4000); setInterval(function () { if (document.visibilityState === 'visible') ieKick(); }, 300000);       /* 開いている間は、5分ごとに、受け取りの印も確認 */
 function ogRestore(j) {
   /* 原本日報の書き出しファイル（バックアップ）から、画像を戻す。すでにある画像（同じ画像）は、二重にしない。形式の正しくないものは、取り込まない */
   var items = (j && j.items) || [], blobs = [], bad = 0;
@@ -2361,17 +2408,56 @@ function htmlSafe(h) {
 var CSP_META = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data: blob:; font-src data:; script-src \'none\'; connect-src \'none\'; frame-src \'none\'; object-src \'none\'; base-uri \'none\'; form-action \'none\'">';
 SY.log = [];
 function slog(t) { SY.log.push(nowStr().slice(-5) + ' ' + t); if (SY.log.length > 30) SY.log.shift(); }
+/* 画面の素材（画像・フォント）の別ファイル化（2026-12-15）：画面のHTMLには、素材の代わりに「kbasset:<16桁>.<拡張子>」の札だけを入れ、素材そのもの（バイトは、元の埋め込みと同じ）は、同じサイトの a/ から取る。
+   取った素材は、ハッシュ（SHA-256の先頭16桁＝ファイル名）を確かめて、端末の保存（Cache Storage 'kbassets-1'）に入れる＝2回目からは通信なし・機内モードでも表示できる。表示の直前に、画像もフォントも、元と同じ data: に置き換える（CSP は、変えない：外部の読み込みは、禁止のまま）。 */
+var KBA = { cache: 'kbassets-1', mime: { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf' }, urls: [], byUrl: {} };
+function kbNames(html) { var m = html.match(/kbasset:[0-9a-f]{16}\.[a-z0-9]+/g) || [], seen = {}, out = []; m.forEach(function (t) { if (!seen[t]) { seen[t] = 1; out.push(t.slice(8)); } }); return out; }
+function kbMime(n) { return KBA.mime[n.split('.').pop()] || 'application/octet-stream'; }
+function kbGet(n) {
+  var url = 'a/' + n, store = (window.caches && caches.open) ? caches.open(KBA.cache).catch(function () { return null; }) : Promise.resolve(null);
+  return store.then(function (c) {
+    var hit = c ? c.match(url).catch(function () { return null; }) : Promise.resolve(null);
+    return hit.then(function (h) {
+      if (h) return h.arrayBuffer();
+      return fetch('a/' + n, { cache: 'force-cache' }).then(function (r) { return r.ok ? r.arrayBuffer() : Promise.reject('素材 ' + r.status); }).then(function (buf) {
+        return crypto.subtle.digest('SHA-256', buf).then(function (d) {
+          if (hexs(d).slice(0, 16) !== n.slice(0, 16)) return Promise.reject('素材の検査');          /* 中身が違う素材は、使わない・保存しない */
+          if (c) { try { c.put(url, new Response(buf.slice(0), { headers: { 'Content-Type': kbMime(n) } })).catch(function () {}); } catch (e) {} }
+          return buf;
+        });
+      });
+    });
+  });
+}
+function kbB64(buf) { var u = new Uint8Array(buf), out = [], i = 0; for (; i < u.length; i += 0x8000) out.push(String.fromCharCode.apply(null, u.subarray(i, i + 0x8000))); return btoa(out.join('')); }
+function kbEnsure(html) { return Promise.all(kbNames(html).map(kbGet)); }                 /* 保存前の確認：素材が、そろわない版は、取り込まない（今の画面を、残す） */
+function kbResolve(html) {
+  var names = kbNames(html);
+  KBA.urls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} }); KBA.urls = []; KBA.byUrl = {};
+  if (!names.length) return Promise.resolve(html);
+  return Promise.all(names.map(function (n) { return kbGet(n).then(function (buf) {
+    return 'data:' + kbMime(n) + ';base64,' + kbB64(buf);              /* 画像もフォントも、表示の直前に、元の埋め込みと同じ data: に戻す（WebKitは、フォントの blob: の読み込みを拒否するため。CSP は、変えない＝外部の読み込みは、禁止のまま。表示の結果は、埋め込み版と同じ） */
+  }, function () { return ''; }); })).then(function (us) {
+    var map = {}; names.forEach(function (n, i) { map['kbasset:' + n] = us[i]; });
+    return html.replace(/kbasset:[0-9a-f]{16}\.[a-z0-9]+/g, function (t) { return map[t] || 'about:blank'; });
+  });
+}
 function homeShow(html) {
   /* 戦略分析官の画面を、表示枠に入れる。戻り値：表示を始められたか（検査に通らなければ false） */
   try { paceFromHtml(html); gungiFromHtml(html); renderGoal(); } catch (e) {}
   if (!htmlSafe(html)) { slog('表示しない：内容の検査に通らない'); syMsg('表示できない内容のため、表示しませんでした', true); return false; }
   html = html.replace(/<head[^>]*>/i, function (m) { return m + CSP_META; });
-  var f = $('hf');
-  if (SY.url) { try { URL.revokeObjectURL(SY.url); } catch (e) {} }
-  SY.url = URL.createObjectURL(new Blob([html], { type: 'text/html' })); SY.htmlLen = html.length; SY.t0 = Date.now();
+  var f = $('hf'), tok = (SY.hsTok = (SY.hsTok || 0) + 1), nAss = kbNames(html).length;
+  SY.htmlLen = html.length; SY.t0 = Date.now();
   f.onload = function () { SY.loadMs = Date.now() - SY.t0; slog('表示枠の読み込み完了 ' + SY.loadMs + 'ms'); homeWire(); try { v3Sync(); } catch (e) {} };
   f.onerror = function () { slog('表示枠の読み込みに失敗'); };
-  f.hidden = false; f.src = SY.url; SY.hasHome = true; try { document.documentElement.toggleAttribute('data-v3on', html.indexOf('class="v3hero') >= 0 || html.indexOf('class="v5top') >= 0 || html.indexOf('v6hero') >= 0 || html.indexOf('v5home') >= 0); } catch (e) {} try { lineUpdate(); } catch (e) {} slog('表示を開始（' + Math.round(html.length / 1024) + 'KB）');
+  kbResolve(html).then(function (h2) {
+    if (tok !== SY.hsTok) return;                                                            /* もっと新しい表示の指示が来ていたら、古い方は、使わない */
+    if (SY.url) { try { URL.revokeObjectURL(SY.url); } catch (e) {} }
+    SY.url = URL.createObjectURL(new Blob([h2], { type: 'text/html' })); SY.t0 = Date.now(); f.src = SY.url;
+    if (nAss) slog('素材 ' + nAss + ' 点を読み込み（別ファイル）');
+  });
+  f.hidden = false; SY.hasHome = true; try { document.documentElement.toggleAttribute('data-v3on', html.indexOf('class="v3hero') >= 0 || html.indexOf('class="v5top') >= 0 || html.indexOf('v6hero') >= 0 || html.indexOf('v5home') >= 0); } catch (e) {} try { lineUpdate(); } catch (e) {} slog('表示を開始（' + Math.round(html.length / 1024) + 'KB）');
   var c = document.documentElement.classList; if (!c.contains('im')) modeSet('hm');
   return true;
 }
@@ -2422,7 +2508,7 @@ function syncCheck(force) {
   fetch(base + '.v' + q, fo).then(function (r) { return r.ok ? r.text() : Promise.reject('v' + r.status); }).then(function (v) {
     v = v.trim();
     if (!force && v === SY.ver && SY.hasHome) { syMsg(syLine()); syWarn(); return; }
-    return fetch(base + '.bin' + q, fo).then(function (r) { return r.ok ? r.arrayBuffer() : Promise.reject('bin' + r.status); }).then(decryptBundle).then(function (res) {
+    return fetch(base + '.bin' + q, fo).then(function (r) { return r.ok ? r.arrayBuffer() : Promise.reject('bin' + r.status); }).then(decryptBundle).then(function (res) { return kbEnsure(res.html).then(function () { return res; }, function (e) { return Promise.reject(typeof e === 'string' ? e : '素材'); }); }).then(function (res) {
       var rec = { html: res.html, seq: res.head.seq, gen: res.head.gen, ver: v, kname: K.name, mac: res.head.mac || null, sha: res.head.sha256 };
       idbPut('home', rec, function (ok) {
         if (!ok) { syMsg('保存できませんでした（今の画面は、そのままです）', 1); return; }
@@ -2480,7 +2566,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 window.addEventListener('online', function () { syncCheck(false); });
 window.addEventListener('resize', navMeasure);
 try { kbFontWatch(document); } catch (e) {}
-</script><div id="bver" style="position:fixed;left:0;right:0;bottom:calc(0px - var(--vfix));height:var(--sabu);padding:0 22px;box-sizing:border-box;text-align:center;background:transparent;z-index:99;font:9px/var(--sabu) -apple-system,sans-serif;white-space:nowrap;overflow:hidden;color:rgba(255,226,122,.9);text-shadow:0 1px 2px rgba(0,0,30,.9);pointer-events:none">試験版 V132｜B＝ステータスバー黒</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}html.bk #shotbtn{top:calc(var(--sat) + 38px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+'／ダミーデータ'+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
+</script><div id="bver" style="position:fixed;left:0;right:0;bottom:calc(0px - var(--vfix));height:var(--sabu);padding:0 22px;box-sizing:border-box;text-align:center;background:transparent;z-index:99;font:9px/var(--sabu) -apple-system,sans-serif;white-space:nowrap;overflow:hidden;color:rgba(255,226,122,.9);text-shadow:0 1px 2px rgba(0,0,30,.9);pointer-events:none">試験版 V133｜B＝ステータスバー黒</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--sat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}html.bk #shotbtn{top:calc(var(--sat) + 38px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+'／ダミーデータ'+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
 function inset(side){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding-'+side+':env(safe-area-inset-'+side+')';document.body.appendChild(d);var k='padding'+side.charAt(0).toUpperCase()+side.slice(1),v=parseFloat(getComputedStyle(d)[k])||0;d.parentNode.removeChild(d);return v}
 function unit(u){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;height:'+u;document.body.appendChild(d);var v=Math.round(d.getBoundingClientRect().height);d.parentNode.removeChild(d);return v}
 function mm(q){try{return matchMedia(q).matches?'○':'×'}catch(e){return '?'}}
