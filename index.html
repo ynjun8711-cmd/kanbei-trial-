@@ -2001,7 +2001,7 @@ function kbFontRoles(d) {
   try {
     var w = d.defaultView, it = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT), n, list = [], seen = [];
     while ((n = it.nextNode())) {
-      var t = n.nodeValue.trim(); if (!t) continue;
+      var t = n.nodeValue.replace(/\u2060/g, '').trim(); if (!t) continue;
       var e = n.parentElement; if (!e || /^(SCRIPT|STYLE|TEXTAREA|OPTION|TITLE)$/.test(e.tagName) || e.closest('[data-nofont],.nav')) continue;
       if (seen.indexOf(e) < 0) { seen.push(e); list.push([e, t]); }
     }
@@ -2030,10 +2030,143 @@ function kbFontRoles(d) {
     });
   } catch (x) {}
 }
+/* 数字の表示の自動調整（2026-12-17 V136の実機指摘：大きな金額が、金枠・画面からはみ出した）。全画面共通。
+   数字・単位・カンマは、切らない・省略しない・横に伸縮しない・途中で改行しない。入りきらない時だけ、その場の文字の大きさを、比率を保って下げる（太さ・色・配置は変えない）。 */
+var KBFIT_UNIT = '(?:%|円|件|回|出番|km)';
+/* 絵の上に数字を重ねる部品は、札1枚ぶんの範囲（親の幅に対する割合）を持つ。幅の指定がある部品は、部品の幅（null） */
+var KBFIT_SLOT = [['.s6st .s6c1', 0.035, 0.475], ['.s6st .s6c2', 0.525, 0.965], ['.s6sales .s6k', null], ['.s6nip .s6a', null], ['.s6nip .s6row .r', 0.335, 0.725], ['.s6nip .s6row .p', 0.735, 0.97]];
+var KBFIT_PURE = /^[\s\u2060¥+＋\-−▲▼△（(]*\d[\d,.\s\u2060\/／〜~:：¥+＋\-−]*(?:%|円|件|回|出番|km|k|時)?(?:未満|以上|以下|超)?[）)]?$/;      /* 数字だけの表示（符号・単位を含む） */
+function kbFitPure(e) { return KBFIT_PURE.test(e.textContent.trim()); }
+function kbFitGlue(d, root) {      /* 「−13,729円」「9999出番」が、文章の途中で分かれないように、幅ゼロの結合文字（U+2060）でつなぐ */
+  var it = d.createTreeWalker(root, 4), n, a = new RegExp('([+＋−▲▼¥\\-])(?=\\d)', 'g'), b = new RegExp('(\\d)[ \\u00a0]?(?=' + KBFIT_UNIT + ')', 'g');
+  while ((n = it.nextNode())) {
+    var t = n.nodeValue; if (!/\d/.test(t) || !n.parentElement || /^(SCRIPT|STYLE|OPTION|TEXTAREA)$/.test(n.parentElement.tagName) || n.parentElement.closest('svg,.nav')) continue;
+    if (kbFitPure(n.parentElement)) continue;      /* 数字だけの表示は折り返し禁止（nowrap）で足りる。文字は変えない */
+    var u = t.replace(a, function (m, c) { return c + '\u2060'; }).replace(b, function (m, c) { return c + '\u2060'; });
+    if (u !== t) n.nodeValue = u;
+  }
+}
+function kbFitSet(el, k) {      /* el と、その中の文字を、同じ比率で小さくする（元の指定は data-kbfit に残す） */
+  var w = el.ownerDocument.defaultView, all = [el].concat([].slice.call(el.querySelectorAll('*'))), px = all.map(function (x) { return parseFloat(w.getComputedStyle(x).fontSize); });
+  all.forEach(function (x, i) {
+    if (!x.hasAttribute('data-kbfit')) x.setAttribute('data-kbfit', x.style.getPropertyValue('font-size') + '|' + x.style.getPropertyPriority('font-size'));
+    x.style.setProperty('font-size', Math.max(3, Math.floor(px[i] * k * 20) / 20) + 'px', 'important');
+  });
+}
+function kbFitReset(root) {
+  [].forEach.call(root.querySelectorAll('[data-kbfitw]'), function (x) { var a = x.getAttribute('data-kbfitw').split('|'); if (a[0]) x.style.setProperty('width', a[0], a[1]); else x.style.removeProperty('width'); x.removeAttribute('data-kbfitw'); });
+  [].forEach.call(root.querySelectorAll('[data-kbfit]'), function (x) { var a = x.getAttribute('data-kbfit').split('|'); if (a[0]) x.style.setProperty('font-size', a[0], a[1]); else x.style.removeProperty('font-size'); x.removeAttribute('data-kbfit'); });
+}
+function kbFitLimit(el, w, d) {      /* el の文字が入ってよい、左右の範囲（画面と、外側の枠のすべて） */
+  var L = 0, R = d.documentElement.clientWidth || w.innerWidth;
+  KBFIT_SLOT.forEach(function (sl) {
+    var h = el.closest(sl[0]); if (!h) return;
+    if (sl[1] === null) { var o = h.getBoundingClientRect(); L = Math.max(L, o.left); R = Math.min(R, o.right); return; }
+    var k = h.offsetParent || h.parentElement, q = k.getBoundingClientRect(); L = Math.max(L, q.left + q.width * sl[1]); R = Math.min(R, q.left + q.width * sl[2]);
+  });
+  for (var b = el; b && b !== d.body; b = b.parentElement) {
+    var c = w.getComputedStyle(b); if (c.display === 'inline') continue;
+    var bw = parseFloat(c.borderLeftWidth) || 0, boxed = bw > 0 || c.backgroundImage !== 'none' || !/rgba\([^)]*,\s*0\)|transparent/.test(c.backgroundColor) || c.overflowX !== 'visible' || /^(TD|TH)$/.test(b.tagName);
+    var pd = b !== el && b.parentElement ? w.getComputedStyle(b.parentElement).display : '';
+    if (!boxed && !/grid/.test(pd)) continue; var q = b.getBoundingClientRect(); if (q.width < 8) continue;
+    L = Math.max(L, q.left + bw); R = Math.min(R, q.right - (parseFloat(c.borderRightWidth) || 0));
+  }
+  return [L, R];
+}
+function kbFitShown(el) { for (var x = el; x && x.parentElement; x = x.parentElement) { var P = x.parentElement; if (P.tagName === 'DETAILS' && !P.open && x.tagName !== 'SUMMARY') return false; } return el.getBoundingClientRect().width > 0; }      /* 閉じた折りたたみの中身は、対象外 */
+function kbFitRect(d, el) {
+  var r = d.createRange(); r.selectNodeContents(el); var q = r.getBoundingClientRect(), c = d.defaultView.getComputedStyle(el);
+  if (c.position === 'absolute' && el.closest('.s6nip')) { var o = el.getBoundingClientRect(); return { left: Math.min(q.left, o.left), right: Math.max(q.right, o.right), top: q.top, bottom: q.bottom, width: Math.max(q.right, o.right) - Math.min(q.left, o.left), height: q.height }; }      /* 日報の行：飾りの記号（▼▲）の幅も含めて測る */
+  return q;
+}
+function kbFitNums(d, root) {
+  try {
+    var w = d.defaultView; if (!root) return;
+    kbFitReset(root); kbFitGlue(d, root);
+    /* ① 表：幅がはみ出す時は、表全体の文字を同じ比率で下げる（列ごとにばらつかせない） */
+    [].forEach.call(root.querySelectorAll('table'), function (tb) {
+      if (!tb.getBoundingClientRect().width || !/\d/.test(tb.textContent)) return;
+      [].forEach.call(tb.querySelectorAll('td,th,td *,th *'), function (c) { if (kbFitPure(c)) c.style.whiteSpace = 'nowrap'; });      /* 数字・日付の範囲・「円未満」は折り返さない */
+      var spill = function () {      /* 数字が、自分のマスからはみ出している */
+        return [].some.call(tb.querySelectorAll('td,th'), function (c) { if (!/\d/.test(c.textContent)) return false; var t = kbFitRect(d, c), k = c.getBoundingClientRect(); return t.width > 0 && (t.right > k.right + 0.5 || t.left < k.left - 0.5); });
+      };
+      for (var i = 0; i < 16; i++) {
+        var par = tb.parentElement, pc = w.getComputedStyle(par), lim = kbFitLimit(par, w, d), q = tb.getBoundingClientRect();
+        var R = lim[1], have = Math.min(R, par.getBoundingClientRect().right - (parseFloat(pc.paddingRight) || 0)) - q.left, wide = q.right > R + 0.5;
+        if ((!wide && !spill()) || have < 20) break;
+        if (wide) { if (!tb.hasAttribute('data-kbfitw')) tb.setAttribute('data-kbfitw', tb.style.getPropertyValue('width') + '|' + tb.style.getPropertyPriority('width')); tb.style.setProperty('width', Math.floor(have) + 'px', 'important'); if (tb.getBoundingClientRect().right <= q.left + have + 0.5 && !spill()) break; }
+        kbFitSet(tb, 0.93);
+      }
+    });
+    /* ② 数字の1か所ずつ */
+    var it = d.createTreeWalker(root, 4), n, list = [];
+    while ((n = it.nextNode())) { var e = n.parentElement; if (e && /\d/.test(n.nodeValue) && !/^(SCRIPT|STYLE|OPTION|TEXTAREA)$/.test(e.tagName) && !e.closest('svg,.nav,#bver,table') && list.indexOf(e) < 0) list.push(e); }      /* 表の中は①でまとめて（行ごとに大きさをばらつかせない） */
+    list.forEach(function (e) {
+      if (!e.getBoundingClientRect().width) return;
+      var g = e, pure = kbFitPure(e), p = e.parentElement;
+      if (pure && p && p.textContent.trim().length <= 24 && p.children.length <= 2 && new RegExp('^\\s*\\u2060?' + KBFIT_UNIT).test((e.nextSibling && e.nextSibling.textContent) || '')) g = p;
+      if (pure) {      /* 数字だけの表示：折り返さない。文章の中の数字は、折り返せる（数字と単位はつないである）。どちらも、枠からはみ出す時だけ下げる */
+        g.style.whiteSpace = 'nowrap';
+        for (var x = g; x && x !== d.body; x = x.parentElement) {
+          var ps = x.parentElement && w.getComputedStyle(x.parentElement); if (!ps || !/flex|grid/.test(ps.display)) continue;
+          if (x === g && /flex/.test(ps.display) && !/column/.test(ps.flexDirection)) x.style.flexShrink = '0';      /* 横並びの行：数字は縮めず、説明の文を折り返す */
+          else x.style.minWidth = '0';
+        }
+      }
+      for (var i = 0; i < 6; i++) {
+        var lim = kbFitLimit(g, w, d), q = kbFitRect(d, g), have = lim[1] - lim[0];
+        if (!q.width || (q.right <= lim[1] + 0.5 && q.left >= lim[0] - 0.5) || have < 4) break;
+        var cs = w.getComputedStyle(g), spare = q.width > have ? have / q.width : (q.right > lim[1] ? (lim[1] - q.left) / q.width : 0.9);
+        kbFitSet(g, Math.max(0.5, Math.min(0.96, spare)));
+      }
+    });
+    /* ②' 隣り合う数字どうしが重なる時は、両方を同じ比率で下げる */
+    var nums = list.filter(function (e) { return e.textContent.trim().length <= 24 && kbFitShown(e); });
+    for (var j = 0; j < 8; j++) {
+      var rr = nums.map(function (e) { return kbFitRect(d, e); }), hit = [];
+      for (var a = 0; a < nums.length; a++) for (var b = a + 1; b < nums.length; b++) {
+        var p = rr[a], q2 = rr[b];
+        if (Math.min(p.right, q2.right) - Math.max(p.left, q2.left) > 1 && Math.min(p.bottom - p.height * 0.18, q2.bottom - q2.height * 0.18) - Math.max(p.top + p.height * 0.18, q2.top + q2.height * 0.18) > 1 && !nums[a].contains(nums[b]) && !nums[b].contains(nums[a]) && (kbFitPure(nums[a]) || kbFitPure(nums[b]))) { if (hit.indexOf(nums[a]) < 0) hit.push(nums[a]); if (hit.indexOf(nums[b]) < 0) hit.push(nums[b]); }
+      }
+      if (!hit.length) break;
+      hit.forEach(function (e) { kbFitSet(e, 0.92); });
+    }
+    /* ③ グラフ（SVG）：数字が、図の外へ出る・重なる時は、同じ図の中の文字を、同じ比率で下げる */
+    [].forEach.call(root.querySelectorAll('svg'), function (sv) {
+      var box = sv.getBoundingClientRect(); if (!box.width) return;
+      var ts = [].slice.call(sv.querySelectorAll('text')).filter(function (t) { return /\d/.test(t.textContent); }); if (!ts.length) return;
+      for (var i = 0; i < 12; i++) {
+        var rs = ts.map(function (t) { return t.getBoundingClientRect(); });
+        var bad = ts.filter(function (t, a) {
+          var p = rs[a]; if (p.left < box.left - 0.5 || p.right > box.right + 0.5) return true;
+          return rs.some(function (q, b) { return b !== a && Math.min(p.right, q.right) - Math.max(p.left, q.left) > 1 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > Math.min(p.height, q.height) * 0.5; });
+        });
+        if (!bad.length) break;
+        ts.forEach(function (t) { kbFitSet(t, 0.9); });
+      }
+    });
+  } catch (e) {}
+}
+var KBFIT_T = 0;
+function kbFitAll() {
+  try {
+    var f = $('hf'), d = f && f.contentDocument;
+    if (d && d.body) kbFitNums(d, d.body);
+    ['iv', 'mg', 'dg', 'gl', 'nb', 'gg'].forEach(function (id) { var x = $(id); if (x && x.getBoundingClientRect().width) kbFitNums(document, x); });
+  } catch (e) {}
+}
+function kbFitSoon() { clearTimeout(KBFIT_T); KBFIT_T = setTimeout(kbFitAll, 90); }
+(function () {
+  ['click', 'change', 'toggle', 'input'].forEach(function (t) { document.addEventListener(t, kbFitSoon, true); });
+  window.addEventListener('resize', kbFitSoon); window.addEventListener('orientationchange', function () { setTimeout(kbFitAll, 400); });
+  try { new MutationObserver(kbFitSoon).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'data-ovp', 'hidden', 'open'] }); new MutationObserver(kbFitSoon).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-ovp'] }); } catch (e) {}
+})();
 function kbFontWatch(d) {
   try {
     kbFontRoles(d); var tm = 0;
-    new d.defaultView.MutationObserver(function () { clearTimeout(tm); tm = setTimeout(function () { kbFontRoles(d); }, 60); }).observe(d.body, { childList: true, subtree: true, characterData: true });
+    new d.defaultView.MutationObserver(function () { clearTimeout(tm); tm = setTimeout(function () { kbFontRoles(d); kbFitSoon(); }, 60); }).observe(d.body, { childList: true, subtree: true, characterData: true });
+    ['click', 'change', 'toggle'].forEach(function (t) { d.addEventListener(t, kbFitSoon, true); });
+    kbFitSoon(); try { d.fonts.ready.then(kbFitSoon); } catch (y) {}
   } catch (x) {}
 }
 function brushSync(d) {
@@ -2652,7 +2785,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 window.addEventListener('online', function () { syncCheck(false); });
 window.addEventListener('resize', navMeasure);
 try { kbFontWatch(document); } catch (e) {}
-</script><div id="bver" style="position:fixed;left:0;right:0;bottom:calc(0px - var(--vfix));height:var(--sabu);padding:0 22px;box-sizing:border-box;text-align:center;background:transparent;z-index:99;font:500 11px/var(--sabu) Hiragino Sans,-apple-system,BlinkMacSystemFont,Noto Sans JP,sans-serif;white-space:nowrap;overflow:hidden;color:rgba(255,226,122,.9);text-shadow:0 1px 2px rgba(0,0,30,.9);pointer-events:none">試験版 V136</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--rsat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}html.bk #shotbtn{top:calc(var(--sat) + 38px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+'／ダミーデータ'+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
+</script><div id="bver" style="position:fixed;left:0;right:0;bottom:calc(0px - var(--vfix));height:var(--sabu);padding:0 22px;box-sizing:border-box;text-align:center;background:transparent;z-index:99;font:500 11px/var(--sabu) Hiragino Sans,-apple-system,BlinkMacSystemFont,Noto Sans JP,sans-serif;white-space:nowrap;overflow:hidden;color:rgba(255,226,122,.9);text-shadow:0 1px 2px rgba(0,0,30,.9);pointer-events:none">試験版 V137</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--rsat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}html.bk #shotbtn{top:calc(var(--sat) + 38px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+'／ダミーデータ'+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
 function inset(side){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding-'+side+':env(safe-area-inset-'+side+')';document.body.appendChild(d);var k='padding'+side.charAt(0).toUpperCase()+side.slice(1),v=parseFloat(getComputedStyle(d)[k])||0;d.parentNode.removeChild(d);return v}
 function unit(u){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;height:'+u;document.body.appendChild(d);var v=Math.round(d.getBoundingClientRect().height);d.parentNode.removeChild(d);return v}
 function mm(q){try{return matchMedia(q).matches?'○':'×'}catch(e){return '?'}}
