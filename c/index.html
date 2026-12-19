@@ -256,7 +256,7 @@ html.bks body>#hbk #hbkt{display:block;position:fixed;left:50%;top:calc(var(--rs
 .skt td small.now{color:#FFE27A;font-weight:900;font-size:11px}.skt td.wh{color:#fff;font-weight:700}
 #pudet summary{font-weight:700;font-size:14px;padding:8px 2px;cursor:pointer;color:#FFE27A;list-style:none}#pudet summary::-webkit-details-marker{display:none}#pudet[open] summary{margin-bottom:4px}
 #phbox .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:8px 0}
-@media (max-width:340px){html #iv #fare:not(#kb1)::placeholder{font-size:14px!important}}#phbox .two .btn2{margin:0}#phq .kv{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:4px 0;border-top:1px solid rgba(255,255,255,.18)}#phq .kv span{min-width:0;overflow-wrap:anywhere}#phchk .note{font-size:12.5px}
+@media (max-width:340px){html #iv #fare:not(#kb1)::placeholder{font-size:14px!important}}#phchk .gochk{display:block}#phchk .gochk b{display:block;margin-bottom:6px}#phchk .gochk label{display:block;margin:8px 0 0;font-size:13px}#phchk .gochk input,#phchk .gochk select{display:block;box-sizing:border-box;width:100%;min-height:44px;margin-top:4px;padding:6px 10px;border-radius:10px;border:1px solid #d9a93c;background:#fff;color:#101B35;-webkit-text-fill-color:#101B35;font-size:16px;font-weight:600}#phchk .gochk select{-webkit-appearance:menulist}#phchk .gochk .two{margin-top:12px}#phbox .two .btn2{margin:0}#phq .kv{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:4px 0;border-top:1px solid rgba(255,255,255,.18)}#phq .kv span{min-width:0;overflow-wrap:anywhere}#phchk .note{font-size:12.5px}
 #iv .hint{font-size:12px;line-height:1.4;margin:0 0 4px;color:#cfe0ff}#iv #savebar{font-size:12.5px;font-weight:700;line-height:1.4;margin:0 0 6px;padding:4px 12px;border-width:1.5px;border-radius:14px}
 
 /* ===== V76：ページタイトル＝中央の丸い金枠（幅250・高さ46）。iframe側（戦略分析官の枠）と同じ ===== */
@@ -774,7 +774,7 @@ function deliver(name, text, mime) {
 }
 function stamp() { var d = new Date(); return d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '_' + p2(d.getHours()) + p2(d.getMinutes()) + p2(d.getSeconds()); }
 $('exp').onclick = function () { var l = exportLines(); if (!l.length) { $('syncnote').textContent = '送る入力が、ありません'; return; } deliver('官兵衛入力_' + stamp() + '.txt', l.join('\n') + '\n', 'text/plain'); lsSet(KEYS.x, nowStr()); lsSet('kbt_bk_n', String(S.events.length)); render(); $('syncnote').textContent = l.length + '行を書き出しました。「ファイル」アプリの iCloud Drive「官兵衛入力」に保存すると、Macに取り込まれます（同じ入力は、1回だけ数えます）。'; };
-$('bak').onclick = function () { deliver('官兵衛入力_バックアップ_' + stamp() + '.json', JSON.stringify({ kind: 'kanbei-trial-backup', v: 2, events: S.events, resets: S.resets, backups: S.backups, breaks: BRK, go: { recs: GOS.recs, links: GOS.links } }), 'application/json'); $('syncnote').textContent = '全データのバックアップを書き出しました。「ファイル」アプリなどに保存してください。'; lsSet('kbt_bk_n', String(S.events.length)); render(); };
+$('bak').onclick = function () { deliver('官兵衛入力_バックアップ_' + stamp() + '.json', JSON.stringify({ kind: 'kanbei-trial-backup', v: 2, events: S.events, resets: S.resets, backups: S.backups, breaks: BRK, go: { recs: GOS.recs, links: GOS.links, nippo: GOS.nippo, check: GOS.check } }), 'application/json'); $('syncnote').textContent = '全データのバックアップを書き出しました。「ファイル」アプリなどに保存してください。'; lsSet('kbt_bk_n', String(S.events.length)); render(); };
 $('imp').onclick = function () { $('impf').click(); };
 $('impf').onchange = function () {
   var f = this.files[0]; if (!f) return; var r = new FileReader();
@@ -788,7 +788,7 @@ $('impf').onchange = function () {
           if (typeof e.pu === 'string' && dtParse(e.pu)) ne.pu = e.pu; if (e.pusrc === 'tap' || e.pusrc === 'manual' || e.pusrc === 'input' || e.pusrc === 'go') ne.pusrc = e.pusrc;
           S.events.push(ne); added++; } });
       mergeBreaks(j.breaks);
-      try { if (j.go && typeof j.go === 'object') { for (var gk in (j.go.recs || {})) if (!GOS.recs[gk]) GOS.recs[gk] = j.go.recs[gk]; for (var gl in (j.go.links || {})) if (!GOS.links[gl]) GOS.links[gl] = j.go.links[gl]; goSave(); } } catch (e2) {}                  /* 営業履歴の取り込みの記録（番号・実際の乗降時刻）も、戻す。同じ番号は、二重に増やさない */
+      try { if (j.go && typeof j.go === 'object') { for (var gk in (j.go.recs || {})) if (!GOS.recs[gk]) GOS.recs[gk] = j.go.recs[gk]; for (var gl in (j.go.links || {})) if (!GOS.links[gl]) GOS.links[gl] = j.go.links[gl]; for (var gn in (j.go.nippo || {})) if (!GOS.nippo[gn]) GOS.nippo[gn] = j.go.nippo[gn]; (Array.isArray(j.go.check) ? j.go.check : []).forEach(function (x) { if (x && x.id && !GOS.check.some(function (y) { return y.id === x.id; }) && !GOS.recs[goKey(x.rec || {})]) GOS.check.push(x); }); goSave(); } } catch (e2) {}                  /* 営業履歴の取り込みの記録（番号・実際の乗降時刻）も、戻す。同じ番号は、二重に増やさない */
       if (!save()) throw 0; $('syncnote').textContent = 'バックアップから ' + added + '件を戻しました（すでにある記録は、そのままです）。' + (bad ? ' 形式が正しくない ' + bad + '件は、取り込みませんでした。' : ''); render(); } catch (e) { $('syncnote').textContent = 'バックアップを読み込めませんでした'; } };
   r.readAsText(f);
 };
@@ -1418,6 +1418,7 @@ function ggPlanEval(pl) {
 function ggContext() {
   var C = { R: null, G: null, live: [], N: null, LOC: LOC, moving: false, hasPack: !!PACK, nowS: nowStr(), cfg: GCFG, M: null, mSrc: '', log: [], planEval: [], day: today(), nowM: null };
   try { C.R = paceCurrent(); } catch (e) {}
+  try { C.GO = goStats(); } catch (e) {}                                        /* 営業履歴（GO端末の写真）から見た、時間帯別・乗車地点別の実績（端末の中だけ） */
   try { C.live = entries(today()).filter(function (e) { return !e.deleted; }); C.G = goalCalc(C.live, C.nowS, GCFG, BRK, goalTargets(), true); } catch (e) {}
   try { C.moving = isMoving(LOC, LOCPREV); } catch (e) {}
   try { C.N = nearbyCalc(LOC, C.nowS, PACK, C.G); } catch (e) {}
@@ -2616,7 +2617,7 @@ try { noBounce(document); } catch (e) {}
      複数の候補がある・番号が同じで内容が違う・必須の項目が読めない、は、確認対象（自動では、決めない）。
    ・入力時刻（at）と、実際の乗降時刻（GOS.links／pu）は、別に保存。簡易入力の記録（イベント）の形式は、変えない。 */
 var GOK = 'kbt_go', GO_WIN = 15 * 60000;
-var GOS = (function () { try { var j = JSON.parse(localStorage.getItem(GOK) || 'null'); if (j && j.v === 1 && Array.isArray(j.photos)) { j.recs = j.recs || {}; j.links = j.links || {}; j.check = j.check || []; return j; } } catch (e) {} return { v: 1, photos: [], recs: {}, links: {}, check: [] }; })();
+var GOS = (function () { try { var j = JSON.parse(localStorage.getItem(GOK) || 'null'); if (j && j.v === 1 && Array.isArray(j.photos)) { j.recs = j.recs || {}; j.links = j.links || {}; j.check = j.check || []; j.nippo = j.nippo || {}; return j; } } catch (e) {} return { v: 1, photos: [], recs: {}, links: {}, check: [], nippo: {} }; })();
 function goSave() { try { localStorage.setItem(GOK, JSON.stringify(GOS)); return true; } catch (e) { return false; } }
 function goKey(r) { var t = r.dr || r.pu || ''; return (t ? bizDate(t) : '') + '#' + String(r.no || ''); }
 function goSame(a, b) { return a.fare === b.fare && (a.dr || '') === (b.dr || '') && (a.pu || '') === (b.pu || '') && (a.kind || '') === (b.kind || ''); }
@@ -2629,8 +2630,20 @@ function goCheckWhy(r) {
   if (r.kind && !KJ[r.kind]) return '乗車の種類が読めません';
   return '';
 }
-function goPlan(recs, ents, store) {
-  var plan = { link: [], add: [], dup: [], check: [] }, seen = {}, ok = [];
+/* 日報（Macで取り込んだ履歴＝pace の出番）との照合：同じ営業日・同じ料金・降車（精算）時刻が15分以内の乗車が、すでに日報にあるか。
+   1件だけ該当＝日報に登録済み（二重に登録しない）／複数該当＝確認／無し＝null。空転も同じ（料金で区別せず、時刻と料金で見る）。日報の1行は、1回しか使わない（used） */
+function goNippoFind(r, pace, used) {
+  if (!pace || !pace.weekdays) return null;
+  var d = bizDate(r.dr), m = bizMin(r.dr); if (!d || m === null) return null;
+  var hit = [];
+  for (var w = 0; w < 7; w++) (pace.weekdays[String(w)] || []).forEach(function (sh) {
+    if (sh[0] !== d) return;
+    sh[2].forEach(function (x, i) { var u = d + '#' + i + '#' + x[0] + '#' + x[1]; if (x[1] === r.fare && Math.abs(x[0] - m) <= GO_WIN / 60000 && !(used && used[u])) hit.push(u); });
+  });
+  return hit.length === 0 ? null : hit.length === 1 ? { ok: hit[0] } : { many: hit.length };
+}
+function goPlan(recs, ents, store, pace) {
+  var plan = { link: [], add: [], dup: [], check: [], nippo: [] }, seen = {}, ok = [], usedN = {};
   recs.forEach(function (r) {
     var why = goCheckWhy(r); if (why) { plan.check.push({ rec: r, why: why }); return; }
     var k = goKey(r), old = store.recs[k] || seen[k];
@@ -2646,13 +2659,18 @@ function goPlan(recs, ents, store) {
   ok.forEach(function (r) {
     var c = cand[goKey(r)];
     if (c.length === 1 && back[c[0].id].length === 1) plan.link.push({ entry: c[0], rec: r });
-    else if (c.length === 0) { if (r.kind) plan.add.push(r); else plan.check.push({ rec: r, why: '簡易入力に該当がなく、種類（GO無線・手上げ・空転）も読めないため、追加しません' }); }
+    else if (c.length === 0) {
+      var nf = goNippoFind(r, pace, usedN);
+      if (nf && nf.ok) { usedN[nf.ok] = 1; plan.nippo.push(r); }
+      else if (nf && nf.many) plan.check.push({ rec: r, why: '日報に、同額・近い時刻の乗車が複数あります。金額だけでは決められません' });
+      else if (r.kind) plan.add.push(r); else plan.check.push({ rec: r, why: '簡易入力に該当がなく、種類（GO無線・手上げ・空転）も読めないため、追加しません' });
+    }
     else plan.check.push({ rec: r, why: '候補の入力が複数あります（同額・近い時刻）。金額だけでは決められません' });
   });
   return plan;
 }
 function goApply(plan) {
-  var n = { link: 0, add: 0 };
+  var n = { link: 0, add: 0, nippo: 0 };
   plan.link.forEach(function (x) {
     var r = x.rec, e = x.entry;
     if (r.pu && bizDate(r.pu) === bizDate(e.at)) { var ev = append('edit', { target: e.id, kind: e.kind, fare: e.fare, at: e.at, pu: r.pu, pusrc: 'go' }); if (!commit(ev)) return; }       /* 入力時刻（at）は、そのまま。実際の乗車時刻だけを、足す */
@@ -2663,8 +2681,12 @@ function goApply(plan) {
     var ev = append('add', o); if (!commit(ev)) return;
     GOS.recs[goKey(r)] = r; GOS.links[ev.id] = { key: goKey(r), no: r.no, pu: r.pu || '', dr: r.dr, from: r.from || '', to: r.to || '', fromPhoto: true }; n.add++;
   });
-  plan.dup.forEach(function () {});
-  GOS.check = plan.check.map(function (c) { return { no: c.rec && c.rec.no || '', dr: c.rec && c.rec.dr || '', fare: c.rec && c.rec.fare || null, why: c.why }; });
+  plan.nippo.forEach(function (r) { GOS.recs[goKey(r)] = r; GOS.nippo[goKey(r)] = { date: bizDate(r.dr), at: nowStr() }; n.nippo++; });       /* 日報に登録済み：記録だけ残し、入力としては追加しない（再度の取り込みも、取り込み済みになる） */
+  plan.check.forEach(function (c) {                                                   /* 確認待ちは、読めた内容を、そのまま残す（確認画面で直せる）。古い確認待ちは、消さない */
+    var rc = c.rec && typeof c.rec === 'object' ? c.rec : {}, sig = JSON.stringify(rc);
+    if (!GOS.check.some(function (x) { return JSON.stringify(x.rec || {}) === sig; })) GOS.check.push({ id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), rec: rc, no: rc.no || '', dr: rc.dr || '', fare: rc.fare || null, why: c.why });
+    else GOS.check.forEach(function (x) { if (JSON.stringify(x.rec || {}) === sig) x.why = c.why; });
+  });
   goSave(); return n;
 }
 function goImportJson(text) {
@@ -2672,7 +2694,7 @@ function goImportJson(text) {
   if (!j || j.version !== 1 || !Array.isArray(j.records)) return { err: 'GO履歴の形式ではありません' };
   var days = {}; j.records.forEach(function (r) { if (r && r.dr && dtParse(r.dr)) days[bizDate(r.dr)] = 1; });
   var ents = []; Object.keys(days).forEach(function (d) { ents = ents.concat(entries(d)); });
-  var plan = goPlan(j.records, ents, GOS), n = goApply(plan);
+  var plan = goPlan(j.records, ents, GOS, goPace()), n = goApply(plan);
   return { n: n, dup: plan.dup.length, check: plan.check.length, total: j.records.length };
 }
 function goIdb() { return new Promise(function (res, rej) { try { var q = indexedDB.open('kb_go', 1); q.onupgradeneeded = function () { q.result.createObjectStore('photos', { keyPath: 'id' }); }; q.onsuccess = function () { res(q.result); }; q.onerror = function () { rej(q.error); }; } catch (e) { rej(e); } }); }
@@ -2691,11 +2713,66 @@ function goAddPhotos(files) {
     }); });
   }, Promise.resolve()).then(function () { goSave(); goRender(); return { added: added, dup: dup, fail: fail }; });
 }
+
+function goPace() { try { var p = paceData(); if (!p) return null; var q = { weekdays: {} }; for (var w = 0; w < 7; w++) q.weekdays[String(w)] = (p.weekdays[String(w)] || []).filter(function (sh) { return sh[1] !== null; }); return q; } catch (e) { return null; } }       /* 日報の履歴（パック・同期）だけ。iPhoneの入力記録は、別に照合する */
+/* 確認画面：確認待ちの1件を、利用者が直した内容で、もう一度、同じ規則（goPlan）にかける。規則は、緩めない（直しても読めない項目は、確認待ちのまま） */
+function goFixCheck(id, f) {
+  var it = null, ix = -1; GOS.check.forEach(function (x, i) { if (x.id === id) { it = x; ix = i; } });
+  if (!it) return { err: '確認待ちが見つかりません' };
+  var rec = { no: String(f.no || '').trim(), kind: f.kind || null, pu: f.pu || null, dr: f.dr || null, from: String(f.from || '').trim() || null, to: String(f.to || '').trim() || null, fare: f.fare === '' || f.fare == null ? null : Number(f.fare) };
+  var why = goCheckWhy(rec); if (why) { it.rec = rec; it.why = why; goSave(); return { still: why }; }
+  var ents = entries(bizDate(rec.dr)), plan = goPlan([rec], ents, GOS, goPace());
+  if (plan.check.length) { it.rec = rec; it.why = plan.check[0].why; goSave(); return { still: it.why }; }
+  var keep = plan.check; plan.check = []; var n = goApply(plan); plan.check = keep;
+  GOS.check.splice(ix, 1); goSave(); return { done: plan.link.length ? 'link' : plan.add.length ? 'add' : plan.nippo.length ? 'nippo' : 'dup', n: n };
+}
+function goDropCheck(id) { GOS.check = GOS.check.filter(function (x) { return x.id !== id; }); goSave(); }
+function goAddBlank() { GOS.check.push({ id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), rec: {}, no: '', dr: '', fare: null, why: '写真を見て、読めた項目を入力してください（読めない項目は、空のままで構いません）' }); goSave(); }
+/* 営業分析・営業軍略への活用：GO履歴（取り込み済みの全記録）から、時間帯別・乗車地点別の実績。乗車時刻（pu）があればそれ、なければ降車時刻。地点は、乗車地点（from）。読めなかった項目は、数えない（推測しない）。空転は、実際の乗車ではないので除く */
+function goStats() {
+  var o = { n: 0, go: 0, teage: 0, hours: {}, places: {}, unknownPlace: 0 };
+  Object.keys(GOS.recs).forEach(function (k) {
+    var r = GOS.recs[k]; if (!r || r.kind === 'idle') return;
+    var t = r.pu || r.dr; if (!t || !dtParse(t)) return; o.n++;
+    if (r.kind === 'go') o.go++; else if (r.kind === 'teage') o.teage++;
+    var h = Math.floor(bizMin(t) / 60) % 24, H = o.hours[h] = o.hours[h] || { n: 0, sum: 0 }; H.n++; H.sum += r.fare || 0;
+    var pl = String(r.from || '').trim(); if (!pl) { o.unknownPlace++; return; }
+    var P = o.places[pl] = o.places[pl] || { n: 0, sum: 0 }; P.n++; P.sum += r.fare || 0;
+  });
+  return o;
+}
+function goTop(map, k) { return Object.keys(map).map(function (x) { return { k: x, n: map[x].n, avg: map[x].n ? Math.round(map[x].sum / map[x].n) : 0 }; }).sort(function (a, b) { return b.n - a.n || b.avg - a.avg; }).slice(0, k); }
+function goCheckForm(x) {
+  var r = x.rec || {}, loc = function (t) { return t ? String(t).replace(' ', 'T') : ''; };
+  return '<div class="note gochk" data-id="' + esc(x.id) + '"><b>' + esc(x.why) + '</b>'
+    + '<label>番号<input data-f="no" inputmode="text" value="' + esc(r.no || '') + '"></label>'
+    + '<label>種類<select data-f="kind"><option value="">不明</option><option value="go"' + (r.kind === 'go' ? ' selected' : '') + '>GO無線</option><option value="teage"' + (r.kind === 'teage' ? ' selected' : '') + '>手上げ</option><option value="idle"' + (r.kind === 'idle' ? ' selected' : '') + '>空転</option></select></label>'
+    + '<label>乗車<input data-f="pu" type="datetime-local" value="' + esc(loc(r.pu)) + '"></label>'
+    + '<label>降車<input data-f="dr" type="datetime-local" value="' + esc(loc(r.dr)) + '"></label>'
+    + '<label>乗車地点<input data-f="from" value="' + esc(r.from || '') + '"></label>'
+    + '<label>降車地点<input data-f="to" value="' + esc(r.to || '') + '"></label>'
+    + '<label>料金（税込・円）<input data-f="fare" inputmode="numeric" value="' + esc(r.fare == null ? '' : String(r.fare)) + '"></label>'
+    + '<div class="two"><button class="btn2" type="button" data-a="ok">この内容で確定</button><button class="btn2" type="button" data-a="drop">破棄</button></div></div>';
+}
 function goRender() {
   var n = GOS.photos.length, note = $('phnote'); if (!note) return;
   note.textContent = '取り込んだ写真：' + n + '枚（読み取り待ち ' + GOS.photos.filter(function (p) { return p.status === 'saved'; }).length + '枚）／結びついた入力：' + Object.keys(GOS.links).length + '件';
   var q = $('phq'); if (q) q.innerHTML = GOS.photos.slice(-6).reverse().map(function (p) { return '<div class="kv"><span>' + esc(String(p.at).slice(-11)) + '　' + esc(p.name) + '</span><b>保存済み</b></div>'; }).join('');
-  var c = $('phchk'); if (c) c.innerHTML = GOS.check.length ? '<h3>確認が必要な記録（' + GOS.check.length + '件）</h3>' + GOS.check.map(function (x) { return '<div class="note">番号 ' + esc(String(x.no || '（不明）')) + '／' + esc(String(x.dr || '時刻不明')) + '／' + (x.fare ? yen(x.fare) + '円' : '料金不明') + '：' + esc(x.why) + '</div>'; }).join('') : '';
+  var c = $('phchk');
+  if (c) {
+    c.innerHTML = (GOS.check.length ? '<h3>確認が必要な記録（' + GOS.check.length + '件）</h3>' + GOS.check.map(goCheckForm).join('') : '') + '<button class="btn2" id="phblank" type="button">写真を見ながら1件ずつ入力する</button>' + goStatHtml();
+    var bl = $('phblank'); if (bl) bl.onclick = function () { goAddBlank(); goRender(); };
+    [].forEach.call(c.querySelectorAll('.gochk'), function (box) {
+      var id = box.getAttribute('data-id'), val = function () { var f = {}; [].forEach.call(box.querySelectorAll('[data-f]'), function (e) { f[e.getAttribute('data-f')] = e.value; }); ['pu', 'dr'].forEach(function (k) { f[k] = f[k] ? String(f[k]).replace('T', ' ').slice(0, 16) : ''; }); return f; };
+      box.querySelector('[data-a=ok]').onclick = function () { var r = goFixCheck(id, val()); if (r.done) { $('phnote').textContent = r.done === 'nippo' ? '日報に登録済みの乗車です。二重には登録しません' : r.done === 'dup' ? 'すでに取り込み済みの記録です' : r.done === 'link' ? '簡易入力と結びつけました' : '簡易入力に追加しました'; render(); } goRender(); };
+      box.querySelector('[data-a=drop]').onclick = function () { goDropCheck(id); goRender(); };
+    });
+  }
+}
+function goStatHtml() {
+  var st = goStats(); if (!st.n) return '';
+  var hs = goTop(st.hours, 3).map(function (x) { return x.k + '時台 ' + x.n + '件（平均' + yen(x.avg) + '円）'; }).join('／'), ps = goTop(st.places, 3).map(function (x) { return esc(x.k) + ' ' + x.n + '件（平均' + yen(x.avg) + '円）'; }).join('／');
+  return '<h3>営業履歴から見える乗車</h3><div class="note" id="phstat">取り込み済み ' + st.n + '件（GO無線 ' + st.go + '・手上げ ' + st.teage + '）' + (st.n < 5 ? '＜件数が少ないので参考＞' : '') + '<br>時間帯：' + (hs || 'なし') + '<br>乗車地点：' + (ps || '読めた地点がありません') + (st.unknownPlace ? '（地点不明 ' + st.unknownPlace + '件は、数えていません）' : '') + '</div>';
 }
 (function () {
   function bind() {
@@ -2907,7 +2984,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 window.addEventListener('online', function () { syncCheck(false); });
 window.addEventListener('resize', navMeasure);
 try { kbFontWatch(document); } catch (e) {}
-</script><div id="bver" style="position:fixed;left:0;right:0;bottom:calc(0px - var(--vfix));height:var(--sabu);padding:0 22px;box-sizing:border-box;text-align:center;background:transparent;z-index:99;font:500 11px/var(--sabu) Hiragino Sans,-apple-system,BlinkMacSystemFont,Noto Sans JP,sans-serif;white-space:nowrap;overflow:hidden;color:rgba(255,226,122,.9);text-shadow:0 1px 2px rgba(0,0,30,.9);pointer-events:none">試験版 V141｜C＝ステータスバー標準</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--rsat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}html.bk #shotbtn{top:calc(var(--sat) + 38px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+'／ダミーデータ'+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
+</script><div id="bver" style="position:fixed;left:0;right:0;bottom:calc(0px - var(--vfix));height:var(--sabu);padding:0 22px;box-sizing:border-box;text-align:center;background:transparent;z-index:99;font:500 11px/var(--sabu) Hiragino Sans,-apple-system,BlinkMacSystemFont,Noto Sans JP,sans-serif;white-space:nowrap;overflow:hidden;color:rgba(255,226,122,.9);text-shadow:0 1px 2px rgba(0,0,30,.9);pointer-events:none">試験版 V142｜C＝ステータスバー標準</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--rsat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}html.bk #shotbtn{top:calc(var(--sat) + 38px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+'／ダミーデータ'+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
 function inset(side){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding-'+side+':env(safe-area-inset-'+side+')';document.body.appendChild(d);var k='padding'+side.charAt(0).toUpperCase()+side.slice(1),v=parseFloat(getComputedStyle(d)[k])||0;d.parentNode.removeChild(d);return v}
 function unit(u){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;height:'+u;document.body.appendChild(d);var v=Math.round(d.getBoundingClientRect().height);d.parentNode.removeChild(d);return v}
 function mm(q){try{return matchMedia(q).matches?'○':'×'}catch(e){return '?'}}
