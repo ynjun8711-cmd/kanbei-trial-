@@ -224,7 +224,7 @@ html.im header.hb{height:44px;border-radius:14px;margin-left:2px;margin-right:2p
 html.bk body>#hbk:not(#ov){display:block;position:fixed;left:var(--bkl,8px);top:var(--bkt,calc(var(--sat) + 8px));z-index:70;margin:0;padding:0;background:none}
 /* スクロールして見出しが画面から消えた時だけ、固定の「戻る」の後ろに、背景の帯を出す（本文の文字・日付が、戻るボタンに重なって見えるのを防ぐ）。2026-11-25 */
 html.bks body>#hbk::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(var(--rsat) + 40px);background:#0a2a86;border-bottom:1px solid rgba(255,211,79,.55);box-shadow:0 3px 8px rgba(0,0,20,.45);z-index:-1;pointer-events:none}
-html.bk body>#hbk #hbkb{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:var(--bkw,58px);width:var(--bkw,auto);height:var(--bkh,40px);padding:0 10px;font-size:15px;font-weight:700;letter-spacing:.02em;white-space:nowrap;text-decoration:none;color:#FFE27A;border:1.5px solid rgba(255,211,79,.9);border-radius:12px;background:rgba(5,20,78,.94);box-shadow:0 2px 8px rgba(0,0,0,.45);-webkit-tap-highlight-color:rgba(255,211,79,.3)}
+html.bk body>#hbk #hbkb{position:relative;touch-action:manipulation;-webkit-touch-callout:none;display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:var(--bkw,58px);width:var(--bkw,auto);height:var(--bkh,40px);padding:0 10px;font-size:15px;font-weight:700;letter-spacing:.02em;white-space:nowrap;text-decoration:none;color:#FFE27A;border:1.5px solid rgba(255,211,79,.9);border-radius:12px;background:rgba(5,20,78,.94);box-shadow:0 2px 8px rgba(0,0,0,.45);-webkit-tap-highlight-color:rgba(255,211,79,.3)}
 /* 上部の青い空白を無くす（2026-12-15・利用者の指示）：--tsh＝max(0, 40px − 安全領域。44pxだと題字の上端が外周の金枠に重なる)。見出しの絵・題字・戻る・カメラを、同じだけ上げる（縮小しない・位置だけ）。固定帯（bks）の時は、使わない */
 html[data-v3on].bk:not(.bks) body>#hbk:not(#ov){margin-top:calc(-1 * var(--tsh,0px))!important}
 html[data-v3on].bk:not(.bks) body #shotbtn{top:calc(70px - var(--tsh,0px))!important}   /* カメラの中心＝戻るボタンの中心（85px−上げる分） */
@@ -297,14 +297,14 @@ html[data-v3on] .kinds button{flex-direction:column;justify-content:center;gap:4
 html[data-v3on] .kinds button[data-k=go]{--kc:#6aa8ff}html[data-v3on] .kinds button[data-k=teage]{--kc:#f0c64a}html[data-v3on] .kinds button[data-k=idle]{--kc:#ff8a80}
 html[data-v3on] .kinds button[aria-pressed=true]{color:#fff!important;border-color:#fff!important;box-shadow:0 0 0 3px var(--kc)!important}
 html[data-v3on] .kinds button[data-k=go][aria-pressed=true]{background:linear-gradient(180deg,#2f7bff,#123bb0)!important}
-html[data-v3on] .kinds button[data-k=teage][aria-pressed=true]{background:linear-gradient(180deg,#ffeaa0,#f0c64a)!important;color:#2a1d00!important}
+html[data-v3on] .kinds button[data-k=teage][aria-pressed=true]{background:linear-gradient(180deg,#ffeaa0,#f0c64a)!important;color:#101B35!important}
 html[data-v3on] .kinds button[data-k=idle][aria-pressed=true]{background:linear-gradient(180deg,#ff8f7d,#c9302a)!important;color:#fff!important}
 html[data-v3on] .kinds button[aria-pressed=true]::after{content:"✓";position:absolute;right:8px;top:4px;font-size:18px;font-weight:900}
 /* 料金（税込）：大きく（高さ72・文字40）。登録ボタン：大きく・画面の下に付いてくる（片手で、親指が届く） */
 html[data-v3on] #iv #kinds button{height:auto!important;min-height:92px!important;padding:10px 4px!important}
 html[data-v3on] #iv #fare{height:72px!important;min-height:72px!important;font-size:40px!important;font-weight:900!important;text-align:right;color:var(--ink)!important;background-color:#fffdf5!important;border:3px solid var(--goldd)!important;border-radius:16px!important;padding:8px 16px 8px 70px!important;box-shadow:none!important;margin-bottom:12px!important}
 html[data-v3on] #fare::placeholder{color:#8a7a55!important;font-size:22px;font-weight:800}
-html[data-v3on] #iv #reg{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:8;height:76px!important;min-height:76px!important;margin-top:12px;font:900 27px "KBBrush","Hiragino Mincho ProN","Yu Mincho",serif!important;letter-spacing:.08em;border-radius:20px!important;border:3px solid #8a6a1a!important;background:linear-gradient(180deg,#ffeaa0,#f0c64a 55%,#d8a62a)!important;color:#2a1d00!important;box-shadow:0 6px 0 rgba(0,0,0,.4)!important;padding:6px 12px!important;gap:12px!important}
+html[data-v3on] #iv #reg{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:8;height:76px!important;min-height:76px!important;margin-top:12px;font:900 27px "KBBrush","Hiragino Mincho ProN","Yu Mincho",serif!important;letter-spacing:.08em;border-radius:20px!important;border:3px solid #8a6a1a!important;background:linear-gradient(180deg,#ffeaa0,#f0c64a 55%,#d8a62a)!important;color:#101B35!important;box-shadow:0 6px 0 rgba(0,0,0,.4)!important;padding:6px 12px!important;gap:12px!important}
 html[data-v3on] #iv #reg .pic{width:36px!important;height:36px!important}
 html[data-v3on] #iv #reg:disabled{opacity:.5}
 html[data-v3on] .btn2{min-height:52px;border-radius:14px!important;border:1.5px solid var(--goldd)!important;background:linear-gradient(180deg,var(--n0),var(--n1))!important;color:var(--gold)!important;box-shadow:none!important;font-weight:800}
@@ -332,11 +332,12 @@ html[data-v3on] .kinds button[data-k=idle][aria-pressed=true]{background:linear-
 html[data-v3on] .kinds button[aria-pressed=true]::after{content:"✓";position:absolute;right:8px;top:4px;font-size:18px;font-weight:900;color:#ffe08a}
 html[data-v3on] .v6row{display:flex;align-items:center;gap:10px;margin:0 0 12px}
 html[data-v3on] .v6lb{flex:none;color:#fff;font:900 17px "KBBrush","Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.06em;text-shadow:0 1px 4px rgba(0,0,0,.8)}
-html[data-v3on] #iv #fare{flex:1;min-width:0;height:58px!important;min-height:58px!important;border-radius:999px!important;border:1.5px solid #fff!important;background:linear-gradient(180deg,#ffffff,#d9e5f9)!important;background-image:linear-gradient(180deg,#ffffff,#d9e5f9)!important;font-size:30px!important;font-weight:900!important;padding:6px 20px!important;text-align:right;color:#1d1608!important;box-shadow:inset 0 1px 0 #fff,0 3px 8px rgba(0,0,0,.3)!important;margin:0!important}
+html[data-v3on] #iv #fare{flex:1;min-width:0;height:58px!important;min-height:58px!important;border-radius:999px!important;border:1.5px solid #fff!important;background:linear-gradient(180deg,#ffffff,#d9e5f9)!important;background-image:linear-gradient(180deg,#ffffff,#d9e5f9)!important;font-size:30px!important;font-weight:900!important;padding:6px 20px!important;text-align:right;color:#101B35!important;box-shadow:inset 0 1px 0 #fff,0 3px 8px rgba(0,0,0,.3)!important;margin:0!important}
 html[data-v3on] .v6btns{display:flex;gap:10px;position:static;margin:10px 0 14px}
 html[data-v3on] .v6clr{flex:0 0 34%;height:62px;border-radius:999px;border:1.5px solid rgba(255,224,138,.7);background:linear-gradient(180deg,#2a5cc0,#12327e);color:#fff;font:900 20px "KBBrush","Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:.08em;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 4px 10px rgba(0,0,0,.4)}
 html[data-v3on] #iv #reg{position:static!important;flex:1;height:62px!important;min-height:62px!important;margin:0!important;border-radius:999px!important;font-size:19px!important;white-space:nowrap;letter-spacing:.04em;padding:6px 8px!important;gap:8px!important;box-shadow:inset 0 1px 0 #fff,0 4px 10px rgba(0,0,0,.4)!important}
 html[data-v3on] #iv #reg .pic{width:28px!important;height:28px!important}
+html.bk body>#hbk #hbkb::after{content:"";position:absolute;left:-6px;right:-6px;top:-6px;bottom:-6px}   /* 見た目は変えず、押せる範囲だけ44px以上に（2026-12-19 指示） */
 html[data-v3on].bk body>#hbk #hbkb{width:42px!important;min-width:42px!important;height:42px!important;padding:0!important;border-radius:50%!important;border:1.5px solid #c9a24a!important;background:rgba(8,22,66,.85) url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPScjZjBjNjRhJyBzdHJva2Utd2lkdGg9JzIuNCcgc3Ryb2tlLWxpbmVjYXA9J3JvdW5kJyBzdHJva2UtbGluZWpvaW49J3JvdW5kJz48cGF0aCBkPSdNMjAgMTJINU0xMSA1bC03IDcgNyA3Jy8+PC9zdmc+") center/22px no-repeat!important;font-size:0!important;color:transparent!important}
 html[data-v3on].im body :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb{margin:0 -14px 2px!important;padding:6px 14px 2px!important;min-height:100px!important;width:auto!important}
 html[data-v3on].im body :is(#iv,#mg,#dg,#gl,#nb,#gg) header.hb .ttl.bt.bt{--bh:42px!important;height:42px!important;width:calc(42px * var(--ar))!important;max-width:calc(100% - 100px)!important;margin:0 auto!important;background-position:center!important}
@@ -413,7 +414,7 @@ html body .v3sub.kbb{letter-spacing:1.2px!important}
 html body :is(#status,#nippo,#sales,#strategy,#goal,#settings,#consult):not(#kb1):not(#kb2) :is(.s2h,details.v6mi h3){font-size:22px!important;color:#f0c64a!important;-webkit-text-fill-color:#f0c64a!important}
 html body :is(#status,#nippo,#sales,#strategy,#goal,#settings,#consult):not(#kb1):not(#kb2) :is(.s6hd,.s6lt,.s6th>span,.s6th2>span,.v3vd>b,.v6mh,.s6ta h4,.wc h4,.v6ring small,.redl,.s2r>span:first-child,.s6lb b,.v3h small){font-size:17px!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
 html body :is(#status,#nippo,#sales,#strategy,#goal,#settings,#consult):not(#kb1):not(#kb2) :is(.s2l){font-size:17px!important;color:#ffe08a!important;-webkit-text-fill-color:#ffe08a!important}
-html body :is(#status,#nippo,#sales,#strategy,#goal,#settings,#consult):not(#kb1):not(#kb2) :is(.s6t em,.tile>.tl,.v6c>span:not(.kbn),.v6c>em){font-size:17px!important;color:#1d1608!important;-webkit-text-fill-color:#1d1608!important}
+html body :is(#status,#nippo,#sales,#strategy,#goal,#settings,#consult):not(#kb1):not(#kb2) :is(.s6t em,.tile>.tl,.v6c>span:not(.kbn),.v6c>em){font-size:17px!important;color:#101B35!important;-webkit-text-fill-color:#101B35!important}
 html body :is(#status,#nippo,#sales,#strategy,#goal,#settings,#consult):not(#kb1):not(#kb2) :is(.s2tabs,.tabs,.v6tabs,.gt,.gview) label{font-size:16px!important}
 html body :is(#status,#nippo,#sales,#strategy,#goal,#settings,#consult):not(#kb1):not(#kb2) :is(.s6go,.v6go,.s6sel>span:not(.kbn),summary){font-size:18px!important}
 html body :is(#status,#nippo,#sales,#strategy,#goal,#settings,#consult):not(#kb1):not(#kb2) .v6go{color:#fff!important;-webkit-text-fill-color:#fff!important}
@@ -428,7 +429,7 @@ html body :is(#status,#nippo,#sales,#strategy,#goal,#settings,#consult):not(#kb1
 html body :is(#status,#nippo,#sales,#strategy,#goal,#settings,#consult):not(#kb1):not(#kb2) h4{color:#ffe08a!important;-webkit-text-fill-color:#ffe08a!important}
 :is(#home,#iv,#mg,#dg,#gl,#nb,#gg):not(#kb1):not(#kb2) .btn2{color:#fff!important;-webkit-text-fill-color:#fff!important}
 html body :is(#status,#nippo,#sales,#strategy,#goal,#settings,#consult,#iv,#mg,#dg,#gl,#nb,#gg):not(#kb1):not(#kb2) .kbd.kbd.kbd.kbdw{color:#fff!important;-webkit-text-fill-color:#fff!important}
-html body :is(#status,#nippo,#sales,#strategy,#goal,#settings,#consult):not(#kb1):not(#kb2) :is(input:checked+label,#v6at1:checked~.v6tabs label[for=v6at1],#v6at2:checked~.v6tabs label[for=v6at2],#v6at3:checked~.v6tabs label[for=v6at3],.gt>input:checked+label,.gm>input:checked+label){color:#2a1d00!important;-webkit-text-fill-color:#2a1d00!important}
+html body :is(#status,#nippo,#sales,#strategy,#goal,#settings,#consult):not(#kb1):not(#kb2) :is(input:checked+label,#v6at1:checked~.v6tabs label[for=v6at1],#v6at2:checked~.v6tabs label[for=v6at2],#v6at3:checked~.v6tabs label[for=v6at3],.gt>input:checked+label,.gm>input:checked+label){color:#101B35!important;-webkit-text-fill-color:#101B35!important}
 html body :is(#home,#status,#input,#nippo,#sales,#strategy,#goal,#settings,#consult,#iv,#mg,#dg,#gl,#nb,#gg):not(#kb1):not(#kb2) .kbn.kbn.kbn.kbn.kbnp{white-space:nowrap!important}
 /* --- 金の見出し（.kbg：見出し・項目名のみ。kbFontRoles がつける） --- */
 html body :is(#home,#status,#input,#nippo,#sales,#strategy,#goal,#settings,#consult,#iv,#mg,#dg,#gl,#nb,#gg):not(#kb1):not(#kb2) .kbg.kbg.kbg.kbg{color:transparent!important;-webkit-text-fill-color:transparent!important;background-image:linear-gradient(180deg,#ffffff 0%,#fff1a0 18%,#ffd23c 42%,#f7a800 68%,#c97800 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-stroke:.045em #ffd23c!important;text-shadow:none!important;filter:drop-shadow(.8px 0 0 #120900) drop-shadow(-.8px 0 0 #120900) drop-shadow(0 .8px 0 #120900) drop-shadow(0 -.8px 0 #120900) drop-shadow(0 1.5px 2px rgba(0,0,40,.9))!important}
@@ -1947,6 +1948,7 @@ function homeFit() {
 window.addEventListener('resize', function () { setTimeout(homeFit, 60); });
 function bkUpdate() {
   kbBg();
+  try { navTrack(); } catch (e) {}
   homeFit(); setTimeout(homeFit, 300);
   /* 司令室以外の画面では、アプリ専用の「← 戻る」を、最上部に固定して出す（画面の外側＝スクロールしても動かない） */
   try {
@@ -1962,6 +1964,22 @@ function bkUpdate() {
   } catch (e) {}
 }
 var OV = { from: null };
+/* 戻るの履歴（2026-12-19 指示。V140）：「← 戻る」は、直前に見ていた画面へ戻る（全画面共通・この1か所）。履歴が空の時だけ、画面の階層（下の goBack）に従う */
+var NAVH = [], NAVC = '', NAVB = false;
+function navKey() {
+  var R = document.documentElement, c = R.classList;
+  if (c.contains('im')) return 'im:' + (R.getAttribute('data-ovp') || 'iv');
+  if (c.contains('hm')) return 'hm:' + (SY.cur || '');
+  return '';
+}
+function navTrack() {
+  var k = navKey(); if (!k || k === NAVC) return;
+  if (NAVC && !NAVB) { NAVH.push(NAVC); if (NAVH.length > 40) NAVH.shift(); }
+  NAVC = k; NAVB = false;
+}
+function navHas(k) {      /* 戻り先が、いまも開ける画面か */
+  try { var id = k.slice(3); if (k.indexOf('im:') === 0) return !!$(id); var d = $('hf').contentDocument; return !!d && (!id || !!d.getElementById(id)); } catch (e) { return false; }
+}
 var BKT = '';
 function bkTitle() {
   /* 固定の帯に出す題字：いま表示中の画面の題字（.ttl）の画像と縦横比を、そのまま写す。営業入力など、アプリ側の画面（オーバーレイ）の題字も写す（2026-12-15・指示）。画像が無い題字は、文字で出す */
@@ -2000,7 +2018,13 @@ function goBack() {
   /* 「← 戻る」の動作は、これ1つ（全画面共通）：画面の階層に合わせる。
      ・戦略分析官の画面：その画面の見出しの「戻る」が指す、1つ上の画面（日報の詳細→月度の一覧→営業日報→司令室）。
      ・アプリ内のページ：開いた元（営業入力→司令室。管理・診断→設定。売上目標・近くの実績→開いた元） */
-  var c = document.documentElement.classList;
+  var c = document.documentElement.classList, cur = navKey(), prev = '';
+  while (NAVH.length) { var k = NAVH.pop(); if (k !== cur && navHas(k)) { prev = k; break; } }
+  if (prev) {      /* 直前の画面へ */
+    NAVB = true; OV.from = null;
+    if (prev.indexOf('im:') === 0) modeSet('im', prev.slice(3)); else { modeSet('hm'); showScreen(prev.slice(3)); }
+    return;
+  }
   if (c.contains('im')) {
     var pg = document.documentElement.getAttribute('data-ovp') || 'iv', f = OV.from;
     if (pg === 'iv' || !f) { modeSet(SY.hasHome ? 'hm' : ''); if (SY.hasHome) showScreen(''); OV.from = null; return; }
@@ -2216,6 +2240,9 @@ function kbKeep(root) {
   }
   each('h3,.s2l,.v3h', [/（[^（）]{1,14}）/g, /目\u2060?標|実\u2060?績|精\u2060?度|営\u2060?収/g]);
   each('.v3vd span,.note,.sm', [/[0-9][0-9,.]*\u2060?(?:円|出\u2060?番|回|件)/g]);
+  /* 曜日別の表（曜日・対象出番・平均・会社との差・個人との差）に目印 .kbwk を付ける（2026-12-19 指示。V140）。グラフの曜日（月〜日）の文字には .kbwd（白） */
+  [].forEach.call(root.querySelectorAll('table'), function (t) { var h = t.rows && t.rows[0]; if (h && h.cells[1] && h.cells.length === 5 && h.cells[1].textContent.replace(/\u2060/g, '').trim() === '対象出番') t.classList.add('kbwk'); });
+  [].forEach.call(root.querySelectorAll('svg text'), function (t) { if (/^[月火水木金土日]$/.test(t.textContent.trim())) t.classList.add('kbwd'); });
 }
 function kbFitAll() {
   try {
@@ -2856,7 +2883,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 window.addEventListener('online', function () { syncCheck(false); });
 window.addEventListener('resize', navMeasure);
 try { kbFontWatch(document); } catch (e) {}
-</script><div id="bver" style="position:fixed;left:0;right:0;bottom:calc(0px - var(--vfix));height:var(--sabu);padding:0 22px;box-sizing:border-box;text-align:center;background:transparent;z-index:99;font:500 11px/var(--sabu) Hiragino Sans,-apple-system,BlinkMacSystemFont,Noto Sans JP,sans-serif;white-space:nowrap;overflow:hidden;color:rgba(255,226,122,.9);text-shadow:0 1px 2px rgba(0,0,30,.9);pointer-events:none">試験版 V139｜B＝ステータスバー黒</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--rsat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}html.bk #shotbtn{top:calc(var(--sat) + 38px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+'／ダミーデータ'+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
+</script><div id="bver" style="position:fixed;left:0;right:0;bottom:calc(0px - var(--vfix));height:var(--sabu);padding:0 22px;box-sizing:border-box;text-align:center;background:transparent;z-index:99;font:500 11px/var(--sabu) Hiragino Sans,-apple-system,BlinkMacSystemFont,Noto Sans JP,sans-serif;white-space:nowrap;overflow:hidden;color:rgba(255,226,122,.9);text-shadow:0 1px 2px rgba(0,0,30,.9);pointer-events:none">試験版 V140｜B＝ステータスバー黒</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--rsat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}html.bk #shotbtn{top:calc(var(--sat) + 38px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+'／ダミーデータ'+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
 function inset(side){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding-'+side+':env(safe-area-inset-'+side+')';document.body.appendChild(d);var k='padding'+side.charAt(0).toUpperCase()+side.slice(1),v=parseFloat(getComputedStyle(d)[k])||0;d.parentNode.removeChild(d);return v}
 function unit(u){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;height:'+u;document.body.appendChild(d);var v=Math.round(d.getBoundingClientRect().height);d.parentNode.removeChild(d);return v}
 function mm(q){try{return matchMedia(q).matches?'○':'×'}catch(e){return '?'}}
