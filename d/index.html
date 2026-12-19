@@ -2263,6 +2263,16 @@ function kbKeep(root) {
   each('.v3vd span,.note,.sm', [/[0-9][0-9,.]*\u2060?(?:円|出\u2060?番|回|件)/g]);
   /* 曜日別の表（曜日・対象出番・平均・会社との差・個人との差）に目印 .kbwk を付ける（2026-12-19 指示。V140）。グラフの曜日（月〜日）の文字には .kbwd（白） */
   [].forEach.call(root.querySelectorAll('table'), function (t) { var h = t.rows && t.rows[0]; if (h && h.cells[1] && h.cells.length === 5 && h.cells[1].textContent.replace(/\u2060/g, '').trim() === '対象出番') t.classList.add('kbwk'); });
+  /* 数値表の共通規格（2026-12-19 指示。V143）：列ごとに目印。.kbtb＝表／.kbr＝金額の列（右揃え）／.kbc＝件数の列（中央揃え）／.kbtt＝合計の列（薄い金色の区切り線）。文字の大きさ・太さは変えない。乗車の一覧（.rides）は、文字の表なので対象外 */
+  [].forEach.call(root.querySelectorAll('table:not(.rides)'), function (t) {
+    var h = t.rows && t.rows[0]; if (!h || h.cells.length < 3 || t.classList.contains('kbtb') || t.classList.contains('skt') || (t.closest && t.closest('#status'))) return;       /* 営業状況の専用デザインの表（.skt・#status）は、対象外（承認済みのまま） */
+    var hd = [].map.call(h.cells, function (c) { return c.textContent.replace(/[\u2060\s]/g, ''); }); if (!/曜日|月度|項目/.test(hd[0])) return;
+    t.classList.add('kbtb');
+    [].forEach.call(t.rows, function (r) { [].forEach.call(r.cells, function (c, i) {
+      if (i === 0) return; var k = hd[i] || '';
+      c.classList.add(/^(対象出番|対象|出番|日数)$/.test(k) ? 'kbc' : 'kbr'); if (k === '合計') c.classList.add('kbtt');
+    }); });
+  });
   [].forEach.call(root.querySelectorAll('svg text'), function (t) { if (/^[月火水木金土日]$/.test(t.textContent.trim())) t.classList.add('kbwd'); });
 }
 function kbFitAll() {
@@ -2984,7 +2994,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 window.addEventListener('online', function () { syncCheck(false); });
 window.addEventListener('resize', navMeasure);
 try { kbFontWatch(document); } catch (e) {}
-</script><div id="bver" style="position:fixed;left:0;right:0;bottom:calc(0px - var(--vfix));height:var(--sabu);padding:0 22px;box-sizing:border-box;text-align:center;background:transparent;z-index:99;font:500 11px/var(--sabu) Hiragino Sans,-apple-system,BlinkMacSystemFont,Noto Sans JP,sans-serif;white-space:nowrap;overflow:hidden;color:rgba(255,226,122,.9);text-shadow:0 1px 2px rgba(0,0,30,.9);pointer-events:none">試験版 V142｜D＝向きの固定なし</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--rsat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}html.bk #shotbtn{top:calc(var(--sat) + 38px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+'／ダミーデータ'+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
+</script><div id="bver" style="position:fixed;left:0;right:0;bottom:calc(0px - var(--vfix));height:var(--sabu);padding:0 22px;box-sizing:border-box;text-align:center;background:transparent;z-index:99;font:500 11px/var(--sabu) Hiragino Sans,-apple-system,BlinkMacSystemFont,Noto Sans JP,sans-serif;white-space:nowrap;overflow:hidden;color:rgba(255,226,122,.9);text-shadow:0 1px 2px rgba(0,0,30,.9);pointer-events:none">試験版 V143｜D＝向きの固定なし</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--rsat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}html.bk #shotbtn{top:calc(var(--sat) + 38px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+'／ダミーデータ'+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
 function inset(side){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding-'+side+':env(safe-area-inset-'+side+')';document.body.appendChild(d);var k='padding'+side.charAt(0).toUpperCase()+side.slice(1),v=parseFloat(getComputedStyle(d)[k])||0;d.parentNode.removeChild(d);return v}
 function unit(u){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;height:'+u;document.body.appendChild(d);var v=Math.round(d.getBoundingClientRect().height);d.parentNode.removeChild(d);return v}
 function mm(q){try{return matchMedia(q).matches?'○':'×'}catch(e){return '?'}}
