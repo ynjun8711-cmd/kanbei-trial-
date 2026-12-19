@@ -734,6 +734,7 @@ function register() {
   if (man) { var t0 = hmToDt(man, nowS); if (t0) { pu = t0; pusrc = 'manual'; } } else if (PU) { var a0 = dtParse(PU), n0 = dtParse(nowS); if (a0 && n0 - a0 >= -5 * 60000 && n0 - a0 <= 6 * 3600000) { pu = PU; pusrc = 'tap'; } }
   var ev = append('add', { kind: kind, fare: fare, pu: pu, pusrc: pusrc });
   if (!commit(ev)) { lockUntil = 0; msg('保存できませんでした。入力は、そのまま残しています', 1); render(); return; }
+  if (pusrc === 'tap' && pu) { try { gpsBind(pu, ev.id, kind, fare); } catch (e) {} }                   /* 乗車ボタンを押した時の現在地を、この入力に結びつける（端末の中だけ） */
   $('fare').value = ''; try { $('fare').blur(); } catch (e) {}                    /* 即座に空欄にして、数字キーボードを閉じる（次の入力は、料金欄をタップ） */
   PU = ''; lsSet('kbt_pu', ''); $('pumanual').value = ''; puShow(); locUpdate();
   msg(KJ[kind] + ' ' + yen(fare) + '円 を登録しました' + (CTX.priv || CTX.inApp || !CTX.standalone ? '（⚠ 一時的な保存の可能性があります。上の表示を確認してください）' : (CTX.proven ? '（この端末に保存）' : '（保存しました。再起動後の保持は、未確認です）')), CTX.priv || CTX.inApp || !CTX.standalone ? 1 : 0); render();
@@ -1100,7 +1101,7 @@ $('goal').onclick = function (ev) {
   renderGoal();
 };
 $('goal').onchange = function (ev) { var t = ev.target; if (t && (t.id === 'gstart' || t.id === 'gend')) { var v = { start: ($('gstart') || {}).value || GCFG.start, end: ($('gend') || {}).value || GCFG.end }; if (hmMin(v.start) !== null && hmMin(v.end) !== null) { GCFG = v; lsSet('kbt_goalcfg', JSON.stringify(v)); } t.blur(); renderGoal(); } };
-$('pubtn').onclick = function () { PU = nowStr(); lsSet('kbt_pu', PU); puShow(); };
+$('pubtn').onclick = function () { PU = nowStr(); lsSet('kbt_pu', PU); puShow(); var at0 = PU; if (!gpsPoint(at0, LOC) && navigator.geolocation) { try { navigator.geolocation.getCurrentPosition(function (p) { var c = p.coords; gpsPoint(at0, { lat: c.latitude, lng: c.longitude, acc: c.accuracy, t: Date.now() }); }, function () {}, { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }); } catch (e) {} } };       /* 乗車した時の現在地を、この端末の中だけに記録（乗車地点の蓄積。送信しない） */
 $('pucl').onclick = function () { PU = ''; lsSet('kbt_pu', ''); $('pumanual').value = ''; puShow(); };
 /* ---- 近くの実績（P4）：現在地・時刻から、「近くで過去に乗せた実績のある場所」を、近い順に表示する。通信なし・位置は保存しない（この画面の中だけ）。
    ・順位・乗車確率は、付けない（日報に残るのは、乗せた場所だけで、空車で待った時間・無線が鳴らなかった時間・手上げを拾えなかった時間が分からないため）。
@@ -1146,6 +1147,68 @@ function nearbyCalc(loc, nowS, pack, g2) {
   });
   return out;
 }
+
+/* ---- 候補エリア3か所（V144・2026-12-19 指示）：現在地・曜日区分・時間帯・過去の実績・移動距離・空車時間を組み合わせる ----
+   ・実績（過去の記録）と、いまの状況（現在地・時刻・戦況）は、分けて表示する。リアルタイムの需要（客の数・無線の鳴り）は、取得していない＝推測しない。
+   ・効率の目安＝平均単価÷（この時間帯の通常の空車時間＋そこまでの移動時間）×60。移動時間＝距離×1.3（道なり）÷時速20km（仮定。実績ではない）。実績の少ない場所は、全体の平均単価へ寄せる（件数10件分の重み）。
+   ・順位の根拠は「実績の単価と、近さ」だけ。乗車の確率ではない（過去の検証でも、当てられなかった）。信頼度が参考外（3件未満・2日未満）の場所と、出庫地点の影響が大きい時間帯は、候補にしない。
+   ・この端末で記録した乗車地点（乗車ボタンを押した時の現在地。端末の中だけ）も、実績に足す。分析パックに入っている日は、足さない（二重に数えない）＝データが増えるほど、候補の根拠が増える。 */
+var CAND_KMH = 20, CAND_DETOUR = 1.3, CAND_PRIOR_N = 10, CAND_MAX_KM = 8, CAND_LOCAL_R = 1.0, GPSK = 'kbt_gpsl';
+var GPSL = (function () { try { var j = JSON.parse(localStorage.getItem(GPSK) || 'null'); if (j && j.v === 1 && Array.isArray(j.pts)) return j; } catch (e) {} return { v: 1, pts: [] }; })();
+function gpsSave() { try { if (GPSL.pts.length > 3000) GPSL.pts = GPSL.pts.slice(-3000); localStorage.setItem(GPSK, JSON.stringify(GPSL)); return true; } catch (e) { return false; } }
+function dayClassOf(nowS) { var b = bizDate(nowS), d = b ? dtParse(b + ' 12:00') : null; if (!d) return ''; var w = d.getDay(); return w === 6 ? '土' : (w === 0 ? '日' : '平日'); }
+function gpsPoint(at, loc) {                                       /* 乗車ボタンの時刻 at に、その時の現在地を結びつける（精度が200mより悪い・古い位置は、使わない）。端末の中だけに保存 */
+  if (!loc || !(loc.acc <= 200) || Date.now() - loc.t > 180000) return false;
+  GPSL.pts = GPSL.pts.filter(function (x) { return x.at !== at; }); GPSL.pts.push({ at: at, lat: Math.round(loc.lat * 1e5) / 1e5, lng: Math.round(loc.lng * 1e5) / 1e5, acc: Math.round(loc.acc) }); return gpsSave();
+}
+function gpsBind(at, eid, kind, fare) { var f = false; GPSL.pts.forEach(function (x) { if (x.at === at && !x.eid) { x.eid = eid; x.kind = kind; x.fare = fare; f = true; } }); if (f) gpsSave(); return f; }
+function candLocalPts(pack) {                                      /* 分析パックに入っていない日の、この端末の乗車地点（削除された入力は除く。空転は除く） */
+  var last = ''; try { (pack.stats.days || []).forEach(function (d) { if (d && d.date > last) last = d.date; }); } catch (e) {}
+  var out = []; GPSL.pts.forEach(function (x) {
+    if (!x.eid || (x.kind !== 'go' && x.kind !== 'teage') || !x.fare) return; var d = bizDate(x.at); if (!d || d <= last) return;
+    var e = null; try { entries(d).forEach(function (q) { if (q.id === x.eid) e = q; }); } catch (er) {} if (!e || e.deleted) return; out.push({ lat: x.lat, lng: x.lng, kind: x.kind, fare: x.fare, date: d, band: bandName(x.at), dc: dayClassOf(x.at) });
+  }); return out;
+}
+function candCell(it, band, dc, kind) {                           /* 曜日区分×時間帯 → 時間帯 → 全時間帯 の順に、実績の セル（件数・日数・平均）を選ぶ */
+  var a = it.dc && it.dc[dc] && it.dc[dc][band] && it.dc[dc][band][kind]; if (a && a.n > 0) return { n: a.n, days: a.days, avg: a.avg, fareN: a.fare_n, basis: 'dc' };
+  var b = it.bands && it.bands[band] && it.bands[band][kind]; if (b && b.n > 0) return { n: b.n, days: b.days, avg: b.avg, fareN: b.fare_n, basis: 'band' };
+  var c = it.all && it.all[kind]; if (c && c.n > 0) return { n: c.n, days: c.days, avg: c.avg, fareN: c.fare_n, basis: 'all' };
+  return { n: 0, days: 0, avg: null, fareN: 0, basis: 'none' };
+}
+function candCalc(loc, nowS, pack, local) {
+  var out = { cands: [], band: bandName(nowS), dc: dayClassOf(nowS), gap: 15, gapSrc: '仮定', note: '', excluded: { garage: 0, thin: 0, far: 0 } };
+  if (!loc) { out.note = 'noloc'; return out; }
+  var st = pack && pack.stats, list = st && Array.isArray(st.nearby) ? st.nearby : null; if (!list) { out.note = 'nopack'; return out; }
+  if (!out.band) { out.note = 'noband'; return out; }
+  (st.gap_by_band || []).forEach(function (g) { if (g.band === out.band && typeof g.median_min === 'number' && g.n >= 20) { out.gap = g.median_min; out.gapSrc = '実績（' + g.n + '件の中央値）'; } });
+  var prior = 0; (st.by_band || []).forEach(function (b) { if (b.band === out.band && b.avg_fare) prior = b.avg_fare; }); if (!prior && st.overall && st.overall.avg_fare) prior = st.overall.avg_fare;
+  local = local || [];
+  var rows = [];
+  list.forEach(function (it) {
+    if (!it || typeof it.lat !== 'number' || (it.level !== 'town' && it.level !== 'ward')) return;
+    var km = kmBetween(loc, it); if (km > CAND_MAX_KM) { out.excluded.far++; return; }
+    if (it.bands && it.bands[out.band] && it.bands[out.band].garage) { out.excluded.garage++; return; }
+    var go = candCell(it, out.band, out.dc, 'go'), te = candCell(it, out.band, out.dc, 'teage'), lo = { go: 0, teage: 0, sumGo: 0, sumTe: 0, days: {} };
+    local.forEach(function (q) { if (kmBetween(q, it) <= CAND_LOCAL_R && q.band === out.band) { lo[q.kind]++; if (q.kind === 'go') lo.sumGo += q.fare; else lo.sumTe += q.fare; lo.days[q.date] = 1; } });
+    var n = go.n + te.n + lo.go + lo.teage, days = Math.max(go.days || 0, te.days || 0) + Object.keys(lo.days).length, fn = go.fareN + te.fareN + lo.go + lo.teage;
+    if (n < 3 || days < 2 || fn < 2) { out.excluded.thin++; return; }
+    var sum = (go.avg || 0) * go.fareN + (te.avg || 0) * te.fareN + lo.sumGo + lo.sumTe, avg = sum / fn, shr = prior ? (avg * fn + prior * CAND_PRIOR_N) / (fn + CAND_PRIOR_N) : avg;
+    var travel = km * CAND_DETOUR / CAND_KMH * 60, eff = shr / (out.gap + travel) * 60;
+    rows.push({ name: it.name, level: it.level, km: Math.round(km * 10) / 10, travel: Math.round(travel), go: { n: go.n + lo.go, avg: (go.n + lo.go) ? Math.round(((go.avg || 0) * go.fareN + lo.sumGo) / (go.fareN + lo.go)) : null }, teage: { n: te.n + lo.teage, avg: (te.n + lo.teage) ? Math.round(((te.avg || 0) * te.fareN + lo.sumTe) / (te.fareN + lo.teage)) : null }, n: n, days: days, avg: Math.round(avg), eff: Math.round(eff), basis: go.basis === 'dc' || te.basis === 'dc' ? 'dc' : (go.basis === 'band' || te.basis === 'band' ? 'band' : 'all'), localN: lo.go + lo.teage });
+  });
+  rows.sort(function (a, b) { return (b.n >= 8 ? 1 : 0) - (a.n >= 8 ? 1 : 0) || b.eff - a.eff || a.km - b.km || (a.name < b.name ? -1 : 1); });
+  out.cands = rows.slice(0, 3).map(function (r, i) {
+    var near = rows.slice().sort(function (a, b) { return a.km - b.km; })[0], why = [];
+    why.push((r.basis === 'all' ? '全時間帯の実績（この時間帯の実績が少ないため）' : (r.basis === 'dc' ? out.dc + 'の' : '') + out.band + 'の実績') + '：' + r.n + '件・平均' + yen(r.avg) + '円（' + r.days + '日）');
+    why.push('現在地から' + r.km + 'km・移動の目安 約' + r.travel + '分（この時間帯の通常の空車 約' + Math.round(out.gap) + '分に上乗せ）');
+    if (near && near.name !== r.name && r.eff > near.eff) why.push('いちばん近い' + near.name + '（' + near.km + 'km）より、移動を含めた効率が高い目安');
+    if (r.n < 8) why.push('実績が' + r.n + '件と少ないため、参考です（8件以上で、目安として使えます）');
+    if (r.go.n && r.teage.n) why.push('GO迎車 ' + r.go.n + '件・手上げ ' + r.teage.n + '件の両方の実績あり（平均単価は別々に表示）'); else if (r.go.n) why.push('実績はGO迎車のみ（手上げの実績なし）'); else why.push('実績は手上げのみ（GO迎車の実績なし）');
+    if (r.localN) why.push('この端末で記録した乗車地点 ' + r.localN + '件を含む');
+    r.why = why; r.rank = i + 1; return r; });
+  if (!out.cands.length) out.note = 'none';
+  return out;
+}
 function cfClass(c) { return c === '高' || c === '中' ? 'cf' : (c === '低' ? 'cf lo' : 'cf no'); }
 function kindLine(label, c) {
   if (!c || c.n === 0) return '<div class="nk"><b>' + label + '</b><span>この場所での実績なし</span></div>';
@@ -1168,6 +1231,19 @@ function lineUpdate() {
   n.innerHTML = '<span class="lt">近くの実績：' + (L.s === 'ok' ? '<b>' + esc(L.name) + '</b>（現在地から ' + L.km + 'km）' : esc(t)) + '</span><span class="go">詳細 ▶</span>';
   if (m) m.style.display = SY.hasHome ? 'none' : 'flex';
 }
+
+function candHtml(C) {
+  if (C.note === 'none' || !C.cands.length) return '<div class="gh">候補エリア（過去の実績から）</div><div class="sub">候補にできる場所がありません（実績が3件・2日以上ある場所が、半径' + CAND_MAX_KM + 'km以内に無い／出庫地点の影響が大きい時間帯）。</div>';
+  var H = '<div class="gh">候補エリア3か所（過去の実績から・' + esc(C.dc) + '／' + esc(C.band) + '）</div>';
+  C.cands.forEach(function (x) {
+    H += '<div class="nb"><h5><span>' + x.rank + '．' + esc(x.name) + (x.level === 'ward' ? '（区全体）' : '') + '</span><small>' + x.km + 'km・約' + x.travel + '分</small></h5>'
+      + '<div class="nk"><b>GO迎車</b><span>' + (x.go.n ? x.go.n + '件　平均 ' + yen(x.go.avg) + '円' : '実績なし') + '</span></div>'
+      + '<div class="nk"><b>手上げ</b><span>' + (x.teage.n ? x.teage.n + '件　平均 ' + yen(x.teage.avg) + '円' : '実績なし') + '</span></div>'
+      + '<div class="nk"><b>効率</b><span>約' + yen(x.eff) + '円／時間（' + (x.n < 8 ? '参考値' : '目安') + '）</span></div>'
+      + x.why.map(function (t) { return '<div class="sub">' + esc(t) + '</div>'; }).join('') + '</div>';
+  });
+  return H + '<div class="note">これは過去に、あなたが乗せた記録にもとづく目安です。いまの需要（客の数・無線の鳴り）は、取得していません。効率の目安＝平均単価÷（通常の空車時間＋移動時間）。移動は時速20kmの仮定。乗車の確率ではなく、乗車は保証できません。' + (C.gapSrc === '仮定' ? '空車時間は、実績が少ないため15分と仮定しています。' : '空車時間は、この時間帯の実績（' + esc(C.gapSrc) + '）です。') + '</div>';
+}
 function renderNearby0() {
   var box = $('near'); if (!box) return;
   var nowS = nowStr(), G3 = null; try { var live = entries(today()).filter(function (e) { return !e.deleted; }); G3 = goalCalc(live, nowS, GCFG, BRK, goalTargets(), true); } catch (e) {}
@@ -1183,6 +1259,7 @@ function renderNearby0() {
   if (R.note === 'nopack') H += '<div class="sub">分析パックを取り込むと、近くの実績を表示できます（設定の「管理」の「分析パック」）</div>';
   else if (!R.items.length) H += '<div class="sub">近くに、過去の実績のある場所が、ありません</div>';
   else {
+    H += candHtml(candCalc(LOC, nowS, PACK, candLocalPts(PACK)));
     if (R.hint) H += '<div class="sub">遅れを取り戻す目安：1乗車あたり 約' + yen(R.hint.perRide) + '円（この時間帯の実績 約' + (Math.round(R.hint.rate * 10) / 10) + '回／営業1時間で換算）</div>';
     H += '<div class="gh">' + (R.far ? '半径' + NB_R + 'km以内に実績のある場所が無いため、近い順（遠めの場所）' : '近い順（半径' + NB_R + 'km以内を中心に）') + '</div>';
     R.items.forEach(function (x) {
@@ -1269,6 +1346,12 @@ function ggReply(q, C) {
     tag = '近くの実績';
     if (!C.LOC) return { tag: tag, lines: ['現在地が取れていません。位置情報を許可して、「近くの実績」の画面で、現在地を取得してください。位置は、この端末の中だけで使います。'] };
     var N = C.N; if (!N || N.note === 'nopack') return { tag: tag, lines: ['分析パックを取り込むと、近くの実績を答えられます（設定の「管理」の「分析パック」）。'] };
+    if (C.CAND && C.CAND.cands && C.CAND.cands.length) {                     /* 候補エリア3か所（過去の実績・移動・空車時間を考慮。需要の予測ではない） */
+      L.push('候補エリア3か所（過去の実績から・' + C.CAND.dc + '／' + C.CAND.band + '）：');
+      C.CAND.cands.forEach(function (x) { L.push(x.rank + '．' + x.name + '：' + x.km + 'km・移動約' + x.travel + '分。GO ' + (x.go.n ? x.go.n + '件・平均' + yen(x.go.avg) + '円' : '実績なし') + '、手上げ ' + (x.teage.n ? x.teage.n + '件・平均' + yen(x.teage.avg) + '円' : '実績なし') + '。効率の目安 約' + yen(x.eff) + '円/時間。'); });
+      L.push('これは過去の実績の目安です。いまの需要（客の数・無線の鳴り）は取得していません。乗車は保証できません。');
+      return { tag: tag, lines: L };
+    }
     if (!N.items.length) return { tag: tag, lines: ['近くに、過去の実績のある場所が、ありません。'] };
     L.push((N.place ? N.place.name + '付近。' : '') + '現在地に近い順に、過去の実績のある場所です（時間帯 ' + (N.band || '対象外') + '）。');
     N.items.slice(0, 3).forEach(function (x) {
@@ -1422,6 +1505,7 @@ function ggContext() {
   try { C.live = entries(today()).filter(function (e) { return !e.deleted; }); C.G = goalCalc(C.live, C.nowS, GCFG, BRK, goalTargets(), true); } catch (e) {}
   try { C.moving = isMoving(LOC, LOCPREV); } catch (e) {}
   try { C.N = nearbyCalc(LOC, C.nowS, PACK, C.G); } catch (e) {}
+  try { C.CAND = candCalc(LOC, C.nowS, PACK, candLocalPts(PACK)); } catch (e) {}
   try {
     C.nowM = bizMin(C.nowS); var mm = ggMem(); C.M = mm.m; C.mSrc = mm.src; C.log = GGRECENT.slice(-100); C.plans = GGPLANS;
     C.planEval = GGPLANS.map(function (pl) { var e = ggPlanEval(pl); if (e.status === 'done' && !pl.result) { pl.result = { gained: e.gained, expected: e.expected, n: e.n, ok: e.expected === null ? null : e.gained >= e.expected, at: C.nowS }; ggPut('plans', pl); } e.ok = pl.result ? pl.result.ok : null; e.wd = pl.wd; e.band = pl.band; e.place = pl.place; return e; });
@@ -2994,7 +3078,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 window.addEventListener('online', function () { syncCheck(false); });
 window.addEventListener('resize', navMeasure);
 try { kbFontWatch(document); } catch (e) {}
-</script><div id="bver" style="position:fixed;left:0;right:0;bottom:calc(0px - var(--vfix));height:var(--sabu);padding:0 22px;box-sizing:border-box;text-align:center;background:transparent;z-index:99;font:500 11px/var(--sabu) Hiragino Sans,-apple-system,BlinkMacSystemFont,Noto Sans JP,sans-serif;white-space:nowrap;overflow:hidden;color:rgba(255,226,122,.9);text-shadow:0 1px 2px rgba(0,0,30,.9);pointer-events:none">試験版 V143｜D＝向きの固定なし</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--rsat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}html.bk #shotbtn{top:calc(var(--sat) + 38px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+'／ダミーデータ'+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
+</script><div id="bver" style="position:fixed;left:0;right:0;bottom:calc(0px - var(--vfix));height:var(--sabu);padding:0 22px;box-sizing:border-box;text-align:center;background:transparent;z-index:99;font:500 11px/var(--sabu) Hiragino Sans,-apple-system,BlinkMacSystemFont,Noto Sans JP,sans-serif;white-space:nowrap;overflow:hidden;color:rgba(255,226,122,.9);text-shadow:0 1px 2px rgba(0,0,30,.9);pointer-events:none">試験版 V144｜D＝向きの固定なし</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--rsat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}html.bk #shotbtn{top:calc(var(--sat) + 38px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+'／ダミーデータ'+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
 function inset(side){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding-'+side+':env(safe-area-inset-'+side+')';document.body.appendChild(d);var k='padding'+side.charAt(0).toUpperCase()+side.slice(1),v=parseFloat(getComputedStyle(d)[k])||0;d.parentNode.removeChild(d);return v}
 function unit(u){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;height:'+u;document.body.appendChild(d);var v=Math.round(d.getBoundingClientRect().height);d.parentNode.removeChild(d);return v}
 function mm(q){try{return matchMedia(q).matches?'○':'×'}catch(e){return '?'}}
