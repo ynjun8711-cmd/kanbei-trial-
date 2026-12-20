@@ -10,12 +10,16 @@
 /* v6.2（2026-11-25）：鍵なしのデモ画面（demo.html）は、遅い回線でも、古い保存や index.html を代わりに返さない（毎回、通信で取る）。
 /* v6.1（2026-11-24）：ページの取得が、5xx（GitHubの一時的な不調＝ユニコーン画面）の時も、保存済みの版で開く（以前は、5xxの応答を、そのまま、表示していた）。
    v6（試作）：d/ の暗号化データは、保存せず、毎回、通信で取る（古い版が、残らないように）。 */
-var CACHE = 'kanbei-trialB-b148';
+var CACHE = 'kanbei-trialB-b150';
 var FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 var WAIT_MS = 3000;
 self.addEventListener('install', function (e) {
   /* 保存するときも、ブラウザの一時保存を使わず、サーバーから最新を取る */
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    /* 本体（4MB超）は、1回だけ取り、「./」と「./index.html」の両方に保存する（以前は、同じものを2回取っていた） */
+    return c.add(new Request('./', { cache: 'reload' })).then(function () { return c.match('./'); }).then(function (r) { return r ? c.put('./index.html', r) : null; })
+      .then(function () { return c.addAll(FILES.filter(function (u) { return u !== './' && u !== './index.html'; }).map(function (u) { return new Request(u, { cache: 'reload' }); })); });
+  }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
   var upgraded = false;
@@ -45,7 +49,28 @@ function isPage(req) {
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== self.location.origin) return;
   if (new URL(e.request.url).pathname.indexOf('/d/') >= 0) return;
-  if (new URL(e.request.url).pathname.indexOf('/a/') >= 0) return;                  /* 画面の素材（別ファイル・名前＝中身のハッシュ）：このSWは、触れない（アプリ側が、検査して、自分の保存に入れる） */                  /* 暗号化データ：このSWは、触れない（通信できなければ、アプリ側が、保存済みを使う） */
+  var P = new URL(e.request.url).pathname;
+  if (P.indexOf('/a/') >= 0) {                                                       /* 画面の素材（別ファイル・名前＝中身のハッシュ）：端末に保存済みなら、それを返す。無ければ、取って、名前（ハッシュ）を確かめてから、保存する。圏外では、通信しない */
+    var nm = P.split('/').pop();
+    e.respondWith(caches.open('kbassets-1').then(function (c) {
+      return c.match(e.request.url).then(function (h) {
+        if (h) return h;
+        if (offline()) return new Response('', { status: 504 });
+        return fetch(e.request).then(function (r) {
+          if (!r || !r.ok) return r;
+          return r.clone().arrayBuffer().then(function (b) {
+            return crypto.subtle.digest('SHA-256', b).then(function (d) {
+              var hx = Array.prototype.map.call(new Uint8Array(d), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+              if (hx.slice(0, 16) !== nm.slice(0, 16)) return new Response('', { status: 502 });                 /* 中身が違う素材は、使わない・保存しない */
+              try { c.put(e.request.url, new Response(b.slice(0), { headers: { 'Content-Type': r.headers.get('Content-Type') || '' } })).catch(function () {}); } catch (x) {}
+              return r;
+            });
+          });
+        }).catch(function () { return new Response('', { status: 504 }); });
+      });
+    }));
+    return;
+  }
   if (/\/demo\.html$/.test(new URL(e.request.url).pathname)) {                    /* デモ画面（鍵なしの表示）：遅い回線で、古い版や、別のページ（index.html）を、代わりに返さない。毎回、通信で取る。取れなければ、空の応答（アプリは、そのまま使える） */
     e.respondWith(offline() ? caches.match(e.request, { ignoreSearch: true }).then(function (h) { return h || new Response('', { status: 504 }); })
       : fresh(e.request).then(function (r) { if (r && r.ok) { var cp = r.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, cp); }); } return r; }).catch(function () { return caches.match(e.request, { ignoreSearch: true }).then(function (h) { return h || new Response('', { status: 504 }); }); }));
