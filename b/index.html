@@ -1036,7 +1036,7 @@ function paceHtml() {                                         /* 売上目標の
   H += '<div class="gh">各クールの一覧（税抜）</div>' + paceCoolTable(R);
   if (R.cools.length) { H += '<div class="gh">同曜日の各クール終了時の平均（税抜）</div>';
     R.cools.forEach(function (c, i) { var t = R.tg.cools ? R.tg.cools[i] : null;
-      H += '<div class="gr"><span>' + esc(['第1', '第2', '第3', '第4'][i]) + 'クール終了（' + ['13:00', '18:00', '22:00', '翌3:00'][i] + '）</span><b class="skavg">' + yen(c.avg) + '円</b></div>' + (t ? '<div class="note" style="margin:0 0 2px;padding:0 4px">本人の累計目標 ' + yen(t) + '円（平均との差 ' + sg(c.avg - t) + '）</div>' : ''); }); }
+      H += '<div class="gr"><span>' + esc(['第1', '第2', '第3', '第4'][i]) + 'クール終了（' + ['13:00', '18:00', '22:00', '翌3:00'][i] + '）</span><b class="skavg">' + yen(c.avg) + '円</b></div>' + (t ? '<div class="note" style="margin:0 0 2px;padding:0 4px">' + nkeep('本人の累計目標 ' + yen(t) + '円（平均は目標より ' + (c.avg - t < 0 ? yen(t - c.avg) + '円 低い' : c.avg - t > 0 ? yen(c.avg - t) + '円 高い' : '同じ') + '）') + '</div>' : ''); }); }
   var T = R.tg, cn = T.company - R.todayEx, pn = T.personal - R.todayEx;
   H += '<div class="gh">目標までの残額（税抜）</div>';
   H += '<div class="gr"><span class="skco">会社目標（正式・1出番 ' + yen(T.company) + '円）まで</span><b class="skco">' + (cn <= 0 ? '達成' : 'あと' + yen(cn) + '円') + '</b></div>';
@@ -1265,9 +1265,9 @@ function renderNearby0() {
   var box = $('near'); if (!box) return;
   var nowS = nowStr(), G3 = null; try { var live = entries(today()).filter(function (e) { return !e.deleted; }); G3 = goalCalc(live, nowS, GCFG, BRK, goalTargets(), true); } catch (e) {}
   var H = '', moving = isMoving(LOC, LOCPREV);
-  if (!LOC) { H += '<div class="sub">' + (LOCERR ? esc(LOCERR) : '現在地を取得しています…') + '</div><button class="btn2" type="button" data-a="locupd">現在地を取得する</button>'; box.innerHTML = H + '<div class="note">位置情報は、この画面の中だけで使い、保存も送信もしません。</div>'; return; }
+  if (!LOC) { H += '<div class="sub">' + (LOCERR ? esc(LOCERR) : '現在地を取得しています…') + '</div><button class="btn2" type="button" data-a="locupd">現在地を取得する</button>'; box.innerHTML = H + '<div class="note">位置情報は、この端末の中だけで使います（乗車ボタンを押した時の位置だけ、この端末に保存します）。外へは送信しません。</div>'; return; }
   var R = nearbyCalc(LOC, nowS, PACK, G3), c = G3 ? G3.cools[G3.cur] : null;
-  H += '<div class="sub">現在地：' + (R.place ? (R.place.out ? '分析パックの地名から3km以上離れています（最寄りは' + esc(R.place.name) + '・' + R.place.km + 'km）' : esc(R.place.name) + '付近') : '分析パック未取り込み（地名を出せません）') + '</div><div class="sub gps">GPS精度 ±' + Math.round(LOC.acc || 0) + 'm・' + new Date(LOC.t).toTimeString().slice(0, 5) + '更新</div>';
+  H += '<div class="sub">現在地：' + (R.place ? (R.place.out ? '分析パックの地名から3km以上離れています（最寄りは' + esc(R.place.name) + '・' + (Math.round(R.place.km * 10) / 10) + 'km）' : esc(R.place.name) + '付近') : '分析パック未取り込み（地名を出せません）') + '</div><div class="sub gps">GPS精度 ±' + Math.round(LOC.acc || 0) + 'm・' + new Date(LOC.t).toTimeString().slice(0, 5) + '更新</div>';
   if (LOC.acc > 500) H += '<div class="warn2">位置の精度が低い状態です（±' + Math.round(LOC.acc) + 'm）。距離は、目安です</div>';
   H += '<div class="sub">いま：<span class="ni">' + esc(dtParse(nowS) ? ['日', '月', '火', '水', '木', '金', '土'][dtParse(nowS).getDay()] + '曜 ' + nowS.slice(-5) : '') + '</span><span class="ni">時間帯 ' + (R.band ? esc(R.band) : '（集計の対象外）') + '</span>' + (c ? '<span class="ni">' + esc(c.name) + 'クール 達成率 ' + (c.target ? Math.round(c.sales / c.target * 1000) / 10 : 0) + '％</span>' : '') + '</div>';
   if (moving) { box.innerHTML = H + '<div class="drv">走行中です。<br>停車してから見てください</div>'; return; }
@@ -1277,14 +1277,14 @@ function renderNearby0() {
   else if (!R.items.length) H += '<div class="sub">近くに、過去の実績のある場所が、ありません</div>';
   else {
     if (R.hint) H += '<div class="sub">遅れを取り戻す目安：1乗車あたり 約' + yen(R.hint.perRide) + '円（この時間帯の実績 約' + (Math.round(R.hint.rate * 10) / 10) + '回／営業1時間で換算）</div>';
-    H += '<div class="gh">' + (R.far ? '半径' + NB_R + 'km以内に実績のある場所が無いため、近い順（遠めの場所）' : '近い順（半径' + NB_R + 'km以内を中心に）') + '</div>';
+    H += '<div class="gh">' + (R.far ? '半径' + NB_R + 'km以内に実績のある場所が無いため、近い順（遠めの場所）' : '近い順（半径' + NB_R + 'km以内を中心に）') + '</div><div class="sub">この一覧は、曜日・時間帯を問わず、現在地に近い順の、過去の全実績です（上の候補エリアは、曜日区分と時間帯を絞った件数のため、件数が違います）。「区全体」は、その区の全実績で、町の分も含みます。</div>';
     R.items.forEach(function (x) {
       H += '<div class="nb"><h5><span>' + esc(x.name) + (x.level === 'ward' ? '（区全体）' : '') + '</span><small>現在地から ' + x.km + 'km</small></h5>' + kindLine('GO迎車', x.go) + kindLine('手上げ', x.teage);
       if (x.garage) H += '<div class="warn2">※この時間帯の実績は、出番の始めの乗車が多く、出庫地点の影響の可能性があります</div>';
       x.tags.forEach(function (t) { H += '<span class="tg">' + esc(t) + '</span>'; }); H += '</div>'; });
   }
   H += '<button class="btn2" type="button" data-a="locupd">現在地を更新</button>';
-  H += '<div class="note">過去の実績にもとづく目安です。順位・乗車確率は付けていません。日報に残るのは乗せた場所だけで、空車で待った時間などは分からないため、需要の予測ではありません。位置は、この画面の中だけで使い、保存も送信もしません。</div>';
+  H += '<div class="note">過去の実績にもとづく目安です。順位・乗車確率は付けていません。日報に残るのは乗せた場所だけで、空車で待った時間などは分からないため、需要の予測ではありません。位置は、この端末の中だけで使います（乗車ボタンを押した時の位置だけ、この端末に保存します）。外へは送信しません。</div>';
   var ae = document.activeElement; if (ae && box.contains(ae) && ae.tagName === 'INPUT') return;
   box.innerHTML = H;
 }
@@ -2149,6 +2149,7 @@ function openOv(pg) {
   OV.from = c.contains('im') ? { mode: 'im', page: document.documentElement.getAttribute('data-ovp') || 'iv' } : { mode: c.contains('hm') ? 'hm' : '', screen: SY.cur || '' };
   modeSet('im', pg);
   try { render(); } catch (e) {}
+  if (pg === 'nb') { try { renderNearby(); } catch (e) {} }
 }
 function goBack() {
   /* 「← 戻る」の動作は、これ1つ（全画面共通）：画面の階層に合わせる。
@@ -3038,16 +3039,23 @@ function kbResolve(html) {
 }
 function kbBgStart(tok) {
   /* ホームの表示のあと、第2群を、裏で読み込む（同時に3つ。画面の素材は、題字・背景の順） */
-  KBB.tok = tok; KBB.q = (KBB.pend || []).slice(); KBB.ready = []; KBB.retry = {};
+  KBB.tok = tok; KBB.q = (KBB.pend || []).slice(); KBB.ready = []; KBB.retry = {}; KBB.failed = {};
   KBB.q.sort(function (a, b) { return kbRank(a.g) - kbRank(b.g); }); kbPump();
 }
 function kbRank(g) { var o = ['status', 'nippo', 'sales', 'strategy', 'goal', 'consult', 'settings'], i = o.indexOf(g); return i < 0 ? 99 : i; }
-function kbPrio(id) { if (!id || !KBB.q.length) return; KBB.q.sort(function (a, b) { return (a.g === id ? 0 : 1) - (b.g === id ? 0 : 1) || kbRank(a.g) - kbRank(b.g); }); }
+function kbRetry(id) {
+  /* 取れなかった素材を、もう一度、取る（id があれば、その画面の分だけ） */
+  var f = KBB.failed || {}, any = false; Object.keys(f).forEach(function (n) { if (id && f[n].g !== id) return; KBB.q.push(f[n]); KBB.retry[n] = 0; delete f[n]; any = true; }); if (any) kbPump();
+}
+function kbPrio(id) { kbRetry(id); if (!id || !KBB.q.length) return; KBB.q.sort(function (a, b) { return (a.g === id ? 0 : 1) - (b.g === id ? 0 : 1) || kbRank(a.g) - kbRank(b.g); }); }
 function kbPump() {
   while (KBB.run < 3 && KBB.q.length) { (function (it, tk) {
     KBB.run++;
     kbGet(it.n).then(function (buf) { if (tk === KBB.tok) { KBB.ready.push([it.n, buf]); kbUpSoon(); } }, function () {
-      var r = (KBB.retry[it.n] = (KBB.retry[it.n] || 0) + 1); if (tk === KBB.tok && r <= 3) setTimeout(function () { if (tk === KBB.tok) { KBB.q.push(it); kbPump(); } }, 4000 * r);      /* 通信が悪い時は、あとで、やり直す（営業入力は、そのまま使える） */
+      var r = (KBB.retry[it.n] = (KBB.retry[it.n] || 0) + 1);
+      if (tk !== KBB.tok) return;
+      if (r <= 3) setTimeout(function () { if (tk === KBB.tok) { KBB.q.push(it); kbPump(); } }, 4000 * r);      /* 通信が悪い時は、あとで、やり直す（営業入力は、そのまま使える） */
+      else (KBB.failed = KBB.failed || {})[it.n] = it;                                                          /* 3回やり直しても届かない：通信が戻った時・その画面を開いた時・同期のあとに、また取る */
     }).then(function () { KBB.run--; kbPump(); });
   })(KBB.q.shift(), KBB.tok); }
 }
@@ -3060,11 +3068,12 @@ function kbUpgrade() {
   [].forEach.call(d.querySelectorAll('style'), function (st) { var tx = st.textContent; if (tx.indexOf('#kbph-') >= 0) st.textContent = tx.replace(re, fn); });
   [].forEach.call(d.querySelectorAll('[style*="#kbph-"]'), function (e) { e.setAttribute('style', e.getAttribute('style').replace(re, fn)); });
   [].forEach.call(d.querySelectorAll('img[src*="#kbph-"]'), function (e) { e.src = e.getAttribute('src').replace(re, fn); });
-  batch.forEach(function (x) { KBB.got[x[0]] = 1; }); slog('画面の素材を ' + batch.length + ' 点、差し替え（残り ' + (KBB.q.length + KBB.run) + '）');
+  batch.forEach(function (x) { KBB.got[x[0]] = 1; }); try { kbBg(); } catch (e) {}                                       /* 軍議・設定の背景など、親の画面が借りる素材も、本物にする */
+  slog('画面の素材を ' + batch.length + ' 点、差し替え（残り ' + (KBB.q.length + KBB.run) + '）');
 }
 function homeShow(html) {
   /* 戦略分析官の画面を、表示枠に入れる。戻り値：表示を始められたか（検査に通らなければ false） */
-  try { paceFromHtml(html); gungiFromHtml(html); renderGoal(); } catch (e) {}
+  try { paceFromHtml(html); gungiFromHtml(html); renderGoal(); renderNearby(); } catch (e) {}
   if (!htmlSafe(html)) { slog('表示しない：内容の検査に通らない'); syMsg('表示できない内容のため、表示しませんでした', true); return false; }
   html = html.replace(/<head[^>]*>/i, function (m) { return m + CSP_META; });
   var f = $('hf'), tok = (SY.hsTok = (SY.hsTok || 0) + 1), nAss = kbNames(html).length;
@@ -3138,7 +3147,7 @@ function syncCheck(force) {
         if (homeShow(rec.html)) { if (first || SY.justKeyed) { SY.justKeyed = false; modeSet('hm'); showScreen(''); } syMsg(syLine(true)); syWarn(); }                   /* 表示に失敗した時は、成功の文を、上書きしない。初めての同期は、司令室を、最初に見せる */
       });
     });
-  }).catch(function (e) { syMsg('最新を取得できませんでした（' + (SY.hasHome ? '保存済みの版を表示します' : '営業入力は、そのまま使えます') + '）：' + (typeof e === 'string' ? e : '通信または復号に失敗'), 1); }).then(function () { SY.busy = false; try { ogSyncRun(); } catch (e) {} setTimeout(kbSettle, 60); });
+  }).catch(function (e) { syMsg('最新を取得できませんでした（' + (SY.hasHome ? '保存済みの版を表示します' : '営業入力は、そのまま使えます') + '）：' + (typeof e === 'string' ? e : '通信または復号に失敗'), 1); }).then(function () { SY.busy = false; try { kbRetry(); ogSyncRun(); } catch (e) {} setTimeout(kbSettle, 60); });
 }
 function syOriginOk(o) { return /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.workers\.dev$/.test(o) || /^http:\/\/127\.0\.0\.1:\d+$/.test(o); }
 function syReset() {
@@ -3185,10 +3194,10 @@ $('sydg').onclick = function () { var e = $('sydgo'); e.textContent = syDiag(); 
 $('syf').onchange = function () { var f = $('syf').files && $('syf').files[0]; if (!f) return; var r = new FileReader(); r.onload = function () { syncSetKey(String(r.result || '')); }; r.readAsText(f); $('syf').value = ''; };
 $('synow').onclick = function () { if (!SY.keys) { syMsg('鍵が、まだ入っていません', 1); return; } syncCheck(true); };
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') syncCheck(false); });
-window.addEventListener('online', function () { syncCheck(false); });
+window.addEventListener('online', function () { syncCheck(false); try { kbRetry(); ogKick(); } catch (e) {} });
 window.addEventListener('resize', navMeasure);
 try { kbFontWatch(document); } catch (e) {}
-</script><div id="bver" style="position:fixed;left:0;right:0;bottom:calc(0px - var(--vfix));height:var(--sabu);padding:0 22px;box-sizing:border-box;text-align:center;background:transparent;z-index:99;font:500 11px/var(--sabu) Hiragino Sans,-apple-system,BlinkMacSystemFont,Noto Sans JP,sans-serif;white-space:nowrap;overflow:hidden;color:rgba(255,226,122,.9);text-shadow:0 1px 2px rgba(0,0,30,.9);pointer-events:none">試験版 V150｜B＝ステータスバー黒</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--rsat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}html.bk #shotbtn{top:calc(var(--sat) + 38px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+'／ダミーデータ'+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
+</script><div id="bver" style="position:fixed;left:0;right:0;bottom:calc(0px - var(--vfix));height:var(--sabu);padding:0 22px;box-sizing:border-box;text-align:center;background:transparent;z-index:99;font:500 11px/var(--sabu) Hiragino Sans,-apple-system,BlinkMacSystemFont,Noto Sans JP,sans-serif;white-space:nowrap;overflow:hidden;color:rgba(255,226,122,.9);text-shadow:0 1px 2px rgba(0,0,30,.9);pointer-events:none">試験版 V151｜B＝ステータスバー黒</div><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--rsat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}html.bk #shotbtn{top:calc(var(--sat) + 38px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+'／ダミーデータ'+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
 function inset(side){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding-'+side+':env(safe-area-inset-'+side+')';document.body.appendChild(d);var k='padding'+side.charAt(0).toUpperCase()+side.slice(1),v=parseFloat(getComputedStyle(d)[k])||0;d.parentNode.removeChild(d);return v}
 function unit(u){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;height:'+u;document.body.appendChild(d);var v=Math.round(d.getBoundingClientRect().height);d.parentNode.removeChild(d);return v}
 function mm(q){try{return matchMedia(q).matches?'○':'×'}catch(e){return '?'}}
