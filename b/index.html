@@ -471,7 +471,7 @@ html body :is(#home,#status,#input,#nippo,#sales,#strategy,#goal,#settings,#cons
 html[data-kbbg="main"] #kbbg{display:block;top:-112px;background-image:linear-gradient(rgba(4,10,44,.28),rgba(4,10,44,.28)),var(--kbbg-main)}      /* 絵の上の月は題字に重なるので、画面の外へ（軍略・収益目標の従来の位置） */
 html[data-kbbg="settings"] #kbbg{display:block;background-image:linear-gradient(rgba(4,10,44,.39),rgba(4,10,44,.39)),var(--kbbg-setov),var(--kbbg-set)}
 html[data-kbbg="consult"] #kbbg{display:block;background-image:linear-gradient(rgba(4,10,44,.40),rgba(4,10,44,.40)),var(--kbbg-con)}
-html[data-kbbg]:not(#kb1):not(#kb2){background:#07144a!important}
+html[data-kbbg]:not(#kb1):not(#kb2){background:#07144a!important}@media (min-width:561px){html[data-kbbg]:not(#kb1):not(#kb2){background:#0b1d55!important}}
 html[data-kbbg]:not(#kb1):not(#kb2) body,html[data-kbbg]:not(#kb1):not(#kb2) body>#hf{background:transparent!important}
 html.im[data-kbbg]:not(#kb1):not(#kb2) #shotbtn{display:none!important}      /* 重ね画面では、後ろのカメラのボタンを見せない（従来どおり） */
 /* 本文パネル（2026-12-18 指示）：背景の絵の上に、文字を直接置かない。紺・不透明度85%。色はこの1か所（--kbp） */
@@ -1954,7 +1954,13 @@ function paceCss() {                                        /* 戦況の見た�
   var out = ''; try { [].forEach.call(document.styleSheets, function (sh) { [].forEach.call(sh.cssRules || [], function (r) { if (r.selectorText && /#pacebox|^\.sk(avg|co|me|ref|no|note|t)\b/.test(r.selectorText)) out += r.cssText; }); }); } catch (e) {}
   return out + '.kb-live .kb-pace{border:2px solid #f1c24a;border-radius:16px;padding:10px 12px;background:rgba(2,10,44,.55);color:#fff;margin:4px 0 8px}.kb-live .kb-pace .pos{color:#8bff9c}.kb-live .kb-pace .neg{color:#ff9a8a}';
 }
-function liveInject() {
+function kbHold(fn) {          /* 文字・数字の整え直しや差し込み直しの途中で、ページが一瞬短くなると、スクロール位置が上へ押し戻される（営業分析の最下部）。終わったら同じ位置へ戻す */
+  var w = null, y = 0;
+  try { w = $('hf').contentWindow; y = w.pageYOffset || 0; } catch (e) { w = null; }
+  try { return fn(); } finally { try { if (w && y > 0 && (w.pageYOffset || 0) !== y) w.scrollTo(0, y); } catch (e) {} }
+}
+function liveInject() { return kbHold(liveInject0); }
+function liveInject0() {
   try {
     var f = $('hf'), d = f.contentDocument; if (!d || !d.body) return;
     if (!d.getElementById('kb-live-css')) { var st = d.createElement('style'); st.id = 'kb-live-css'; st.textContent = LIVE_CSS + paceCss(); d.head.appendChild(st); }
@@ -2146,9 +2152,9 @@ function bkTitle() {
     else { var d = $('hf').contentDocument, cur = d && scrOf(d); t = cur && cur.querySelector('.v6top .ttl'); win = $('hf').contentWindow; }
     cs = t && win.getComputedStyle(t); w = cs ? parseFloat(cs.width) : 0; hh = cs ? parseFloat(cs.height) : 0;
     h.classList.remove('tx'); h.textContent = '';
-    if (cs && w && hh && cs.backgroundImage && cs.backgroundImage !== 'none') { h.style.backgroundImage = cs.backgroundImage; h.style.setProperty('--ar', String(Math.round(w / hh * 1000) / 1000)); return; }
+    if (cs && w && hh && cs.backgroundImage && cs.backgroundImage !== 'none') { if (cs.backgroundImage.indexOf('#kbph-') >= 0) BKT = ''; else { h.style.backgroundImage = cs.backgroundImage; h.style.setProperty('--ar', String(Math.round(w / hh * 1000) / 1000)); /* 素材が届く前の1ドットは、覚えない（届いたら写し直す）。届くまでは文字で出す */ return; } }
     h.style.backgroundImage = 'none'; h.style.setProperty('--ar', '0');
-    if (t && t.textContent.trim()) { h.classList.add('tx'); h.textContent = t.textContent.trim(); }
+    if (t && t.textContent.trim()) { h.classList.add('tx'); h.textContent = t.textContent.trim(); } else BKT = '';      /* 題字がまだ無い時は、覚えない（あとで写し直す） */
   } catch (e) {}
 }
 function bksUpdate() {
@@ -2227,7 +2233,8 @@ function kbNumTone(e, w, text) {
   var k = red ? (dark ? 'kbtr' : 'kbtrl') : (grn ? (dark ? 'kbtg' : 'kbtgl') : (dark ? 'kbtw' : 'kbtk'));
   return ' ' + k + (dark ? ' kbnl' : '');
 }
-function kbFontRoles(d) {
+function kbFontRoles(d) { return kbHold(function () { return kbFontRoles0(d); }); }
+function kbFontRoles0(d) {
   try {
     var w = d.defaultView, it = d.createTreeWalker(d.body, NodeFilter.SHOW_TEXT), n, list = [], seen = [];
     while ((n = it.nextNode())) {
@@ -2390,6 +2397,9 @@ function kbKeep(root) {
   /* 途中で改行させたくない語に、改行させない目印（U+2060）を入れる（見た目は変えない。改行するなら、その語の前で）。
      見出し・ラベル：括弧書き（日付の範囲・単位）と短い熟語／説明文：金額・件数（数字と単位の間） */
   var doc = root.ownerDocument || document;
+  [].forEach.call(root.querySelectorAll('.s6cp em,.s6cp span'), function (e) { var t = e.textContent.replace(/\u2060/g, '');
+    if (t === 'まだ使えません（準備中）') e.textContent = '文字か声で相談できます';
+    else if (t.indexOf('営業中の作戦を、一緒に考えます。接続するまで') === 0) e.textContent = '下のボタンから相談できます。声は、端末の音\u2060声\u2060入\u2060力が使える時だけです。'; });
   function join(m) { return Array.from(m.replace(/\u2060/g, '')).join('\u2060'); }
   function each(sel, res) {
     [].forEach.call(root.querySelectorAll(sel), function (e) {
@@ -2402,6 +2412,11 @@ function kbKeep(root) {
     });
   }
   each('h3,.s2l,.v3h,.gr span', [/（[^（）]{1,14}）/g, /目\u2060?標|実\u2060?績|精\u2060?度|営\u2060?収|(?:[0-9]{1,2}\u2060?:\u2060?[0-9]{2}\u2060?)?時\u2060?点/g]);      /* 「時点」も途中で分けない（幅560のPC・タブレットで「時／点」に分かれた） */
+  [].forEach.call(root.querySelectorAll('table th'), function (th) {      /* ③の見出し「会社との差」「個人との差」は、「会社／との差」の位置でだけ折れる（「会社と／の差」にしない） */
+    var n = th.firstChild; if (!n || n.nodeType !== 3 || n.nodeValue.replace(/\u2060/g, '').length > 6) return;
+    var t = n.nodeValue.replace(/^(会社|個人)\u2060?と\u2060?の\u2060?差$/, function (m, a) { return a.charAt(0) + '\u2060' + a.charAt(1) + 'と\u2060の\u2060差'; });
+    if (t !== n.nodeValue) n.nodeValue = t;
+  });
   each('.v3vd span,.note,.sm', [/[0-9][0-9,.]*\u2060?(?:円|出\u2060?番|回|件)/g]);
   [].forEach.call(root.querySelectorAll('td small.mn'), function (e) { var t = e.textContent; if (t.indexOf('円未満') >= 0 && t.indexOf('\u200b') < 0) e.textContent = t.replace('円未満', '円\u200b未満'); });      /* 幅の狭い画面：「70,000円」と「未満」の間だけで折れる（数字の途中では折れない） */
   /* 行末の「・」（V155）：「・」は行頭に来られないので、後ろで折れると行末に残る。「・」の後ろでは折らない（前の語ごと次の行へ）。ラベル・ナビ・タブ・入力欄の文字は対象外 */
@@ -2432,7 +2447,8 @@ function camFit() {   /* ホームの列が表示枠より狭い時（縦が低�
     if (h && h.getBoundingClientRect().height && r.classList.contains('hm') && r.getAttribute('data-cur') === 'home') { var sc = h.parentElement.getBoundingClientRect().width; v = Math.max(0, Math.round((f.clientWidth - sc) / 2)); }
     if (v) r.style.setProperty('--pxc', v + 'px'); else r.style.removeProperty('--pxc'); } catch (e) {}
 }
-function kbFitAll() {
+function kbFitAll() { return kbHold(kbFitAll0); }
+function kbFitAll0() {
   try { camFit(); } catch (e) {}
   try {
     var f = $('hf'), d = f && f.contentDocument;
@@ -3111,7 +3127,7 @@ function kbUpgrade() {
   [].forEach.call(d.querySelectorAll('style'), function (st) { var tx = st.textContent; if (tx.indexOf('#kbph-') >= 0) st.textContent = tx.replace(re, fn); });
   [].forEach.call(d.querySelectorAll('[style*="#kbph-"]'), function (e) { e.setAttribute('style', e.getAttribute('style').replace(re, fn)); });
   [].forEach.call(d.querySelectorAll('img[src*="#kbph-"]'), function (e) { e.src = e.getAttribute('src').replace(re, fn); });
-  batch.forEach(function (x) { KBB.got[x[0]] = 1; }); try { kbBg(); } catch (e) {}                                       /* 軍議・設定の背景など、親の画面が借りる素材も、本物にする */
+  batch.forEach(function (x) { KBB.got[x[0]] = 1; }); try { kbBg(); } catch (e) {} BKT = ''; try { bksUpdate(); } catch (e) {}                                       /* 軍議・設定の背景など、親の画面が借りる素材も、本物にする */
   slog('画面の素材を ' + batch.length + ' 点、差し替え（残り ' + (KBB.q.length + KBB.run) + '）');
 }
 function homeShow(html) {
@@ -3240,7 +3256,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
 window.addEventListener('online', function () { syncCheck(false); try { kbRetry(); ogKick(); } catch (e) {} });
 window.addEventListener('resize', navMeasure);
 try { kbFontWatch(document); } catch (e) {}
-</script><div id="bver" style="position:fixed;left:0;right:0;bottom:calc(0px - var(--vfix));height:var(--sabu);padding:0 22px 8px;box-sizing:border-box;text-align:center;background:transparent;z-index:99;font:500 8px/7px Hiragino Sans,-apple-system,BlinkMacSystemFont,Noto Sans JP,sans-serif;white-space:nowrap;overflow:visible;color:rgba(255,226,122,.9);text-shadow:0 1px 2px rgba(0,0,30,.9);pointer-events:none">試験版 V156｜B＝ステータスバー黒</div><style>@media (min-width:561px) and (pointer:fine){#bver{font:500 11px/14px Hiragino Sans,-apple-system,BlinkMacSystemFont,Noto Sans JP,sans-serif!important}}</style><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--rsat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}html.bk #shotbtn{top:calc(var(--sat) + 38px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+'／ダミーデータ'+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
+</script><div id="bver" style="position:fixed;left:0;right:0;bottom:calc(0px - var(--vfix));height:var(--sabu);padding:0 22px 8px;box-sizing:border-box;text-align:center;background:transparent;z-index:99;font:500 8px/7px Hiragino Sans,-apple-system,BlinkMacSystemFont,Noto Sans JP,sans-serif;white-space:nowrap;overflow:visible;color:rgba(255,226,122,.9);text-shadow:0 1px 2px rgba(0,0,30,.9);pointer-events:none">試験版 V157｜B＝ステータスバー黒</div><style>@media (min-width:561px) and (pointer:fine){#bver{font:500 11px/14px Hiragino Sans,-apple-system,BlinkMacSystemFont,Noto Sans JP,sans-serif!important}}</style><style>#hf{top:calc(var(--sat) + 14px)!important;height:calc(100% - var(--sat) - 14px - var(--sabu) + var(--vfix))!important}html.im[data-ovp="iv"] body>#iv,html.im[data-ovp="mg"] body>#mg,html.im[data-ovp="dg"] body>#dg,html.im[data-ovp="gl"] body>#gl,html.im[data-ovp="nb"] body>#nb,html.im[data-ovp="gg"] body>#gg{top:calc(var(--rsat) + 14px)!important}html.hm #shotbtn,html.im #shotbtn{top:calc(var(--sat) + 23px)!important}html.bk #shotbtn{top:calc(var(--sat) + 38px)!important}</style><script>(function(){var b=document.getElementById('bver');if(!b)return;var v=b.textContent;setInterval(function(){try{var m=(document.getElementById('symsg')||{}).textContent||'',t=v+'／ダミーデータ'+(window.SY&&SY.hasHome?(SY.keys?' ／画面データ 版'+SY.seq:' ／デモ表示'):'');if(m.indexOf('取得できませんでした')>=0&&SY.keys)t+=' ⚠更新できず';b.textContent=t}catch(e){}},1500)})()</script><script>(function(){
 function inset(side){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;visibility:hidden;padding-'+side+':env(safe-area-inset-'+side+')';document.body.appendChild(d);var k='padding'+side.charAt(0).toUpperCase()+side.slice(1),v=parseFloat(getComputedStyle(d)[k])||0;d.parentNode.removeChild(d);return v}
 function unit(u){var d=document.createElement('div');d.style.cssText='position:fixed;left:0;top:0;width:1px;visibility:hidden;height:'+u;document.body.appendChild(d);var v=Math.round(d.getBoundingClientRect().height);d.parentNode.removeChild(d);return v}
 function mm(q){try{return matchMedia(q).matches?'○':'×'}catch(e){return '?'}}
